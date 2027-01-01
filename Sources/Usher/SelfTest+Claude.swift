@@ -199,4 +199,29 @@ extension SelfTest {
         bench.end()
         fake.end()
     }
+
+    static func checkScans(model: AppModel) async {
+        guard let bench = Bench(model) else { return check("a folder can be added", false) }
+        let rule = Rule(name: "Travel", conditions: [Condition(.contents, .contains, text: "boarding pass")],
+                        actions: [Action(.move, folder: bench.root.appending(path: "out").path)])
+        bench.folder.rules = [rule]
+        model.save()
+        func shoot(_ text: String, _ name: String) {
+            let image = NSImage(size: NSSize(width: 900, height: 300), flipped: false) { box in
+                NSColor.white.setFill()
+                box.fill()
+                NSAttributedString(string: text, attributes: [.font: NSFont.systemFont(ofSize: 48), .foregroundColor: NSColor.black]).draw(at: NSPoint(x: 40, y: 120))
+                return true
+            }
+            guard let tiff = image.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else { return }
+            try? png.write(to: bench.root.appending(path: "in/\(name)"))
+        }
+        shoot("Boarding pass to Lisbon", "shot 1.png")
+        shoot("Shopping list", "shot 2.png")
+        let seen = try? await model.watcher.preview(rule, in: bench.folder.plan)
+        check("the preview finds a screenshot by its text", seen?.map(\.original.fileName) == ["shot 1.png"])
+        model.turnOn(rule, in: bench.folder.uid, for: .allFiles(chosen: Set((seen ?? []).map(\.id)), leaveAlone: []))
+        check("and the real run moves only that one", await wait { bench.has("out/shot 1.png") } && bench.has("in/shot 2.png"))
+        bench.end()
+    }
 }

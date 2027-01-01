@@ -126,7 +126,7 @@ public actor Sorter {
         var performer = Performer(isRehearsal: true)
         return try files(in: plan).compactMap { facts in
             // A file the rule has had before is not listed: it would not get it again.
-            guard history[facts.id]?.contains(rule.id) != true else { return nil }
+            guard !Task.isCancelled, history[facts.id]?.contains(rule.id) != true else { return nil }
             let outcome = Self.process(facts, rules: rules, ran: history[facts.id] ?? [], answers: answers, access: plan.claudeAccess, now: now, trying: rule.id, performer: &performer)
             return outcome.runs.contains { $0.ruleID == rule.id } || outcome.undecided?.ruleID == rule.id ? outcome : nil
         }
@@ -244,16 +244,20 @@ public actor Sorter {
     }
 }
 
-/// Remembers the text of files, so a file that stays put is read once.
+/// Remembers the text of files, so a file that stays put is read once. Reading
+/// a scan takes a second or more, so it holds on to a lot of them.
 private final class TextCache: Sendable {
-    private let texts = Mutex<[String: (modified: Date, text: String)]>([:])
+    private struct Store { var texts: [String: (modified: Date, size: Int64, text: String)] = [:]; var length = 0 }
+    private static let longest = 20_000_000
+    private let store = Mutex(Store())
 
     func text(of facts: FileFacts) -> String? {
-        if let known = texts.withLock({ $0[facts.id] }), known.modified == facts.modified { return known.text }
+        if let known = store.withLock({ $0.texts[facts.id] }), known.modified == facts.modified, known.size == facts.size { return known.text }
         guard let text = facts.contents() else { return nil }
-        texts.withLock {
-            if $0.count > 200 { $0 = [:] }
-            $0[facts.id] = (facts.modified, text)
+        store.withLock {
+            if $0.length > Self.longest || $0.texts.count > 20_000 { $0 = Store() }
+            $0.length += text.utf8.count - ($0.texts[facts.id]?.text.utf8.count ?? 0)
+            $0.texts[facts.id] = (facts.modified, facts.size, text)
         }
         return text
     }

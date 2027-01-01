@@ -29,6 +29,7 @@ enum SelfTest {
         ("claude", { await checkClaude(model: $0) }),
         ("queue", { await checkQueue(model: $0) }),
         ("review", { await checkReview(model: $0) }),
+        ("scans", { await checkScans(model: $0) }),
         ("window", { await checkWindow(model: $0) }),
         ("words", { _ in checkWords() }),
     ]

@@ -204,8 +204,11 @@ Source: interview; built, not merged: UsherKit/ClaudeGate.swift, ClaudeDesk, Rev
 As the user, I use text in images, read on my Mac.
 Acceptance:
 - [unit] Text in a PNG and in a scanned PDF is found.
-Status: todo
-Source: BRIEF Main jobs 2, 3
+- [unit] A photo on its side is turned first, and of a long scan only the first five pages are read.
+- [self] The condition "Text inside" finds a screenshot in the preview and in the real run.
+UX: No new condition: "Text inside" now works for pictures and scans too.
+Status: doing
+Source: BRIEF Main jobs 2, 3; built, not merged: UsherKit/FileText.swift; FileTextTests, SelfTest checkScans
 
 ## M3 More reach
 Done when every action chosen in the interview works.
