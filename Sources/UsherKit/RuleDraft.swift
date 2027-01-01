@@ -23,7 +23,8 @@ public struct RuleDraft: Sendable, Equatable {
         - rename: text is the new name without extension.
         - addTags: text holds the tags, with commas between them.
         - trash: always the last one. Leave text and folder "".
-        In the text of move, copy and rename these are filled in per file: \(Pattern.tokens.map { "{\($0)}" }.joined(separator: ", ")). {year}, {month} and {day} are of the day the file was made.
+        In the text of move, copy and rename these are filled in per file: \(Pattern.tokens.map { "{\($0)}" }.joined(separator: ", ")). {year}, {month} and {day} are of the day the file was made. \
+        {sender}, {document date} (as 2026-03-07) and {subject} are found in the document itself. Use them when the sentence asks for who sent it, its own date or what it is about.
         """
 
     static let form: String = {
@@ -91,6 +92,7 @@ extension Condition.Field {
         case .tags: "one Finder tag. Value in text"
         case .source: "the web address it was downloaded from. Value in text"
         case .contents: "the literal text inside the file. Value in text"
+        case .claude: "a question about what the file is, for when the other fields cannot tell, like “an invoice”. Value in text, short, so that “is this true of the file?” fits"
         }
     }
 }

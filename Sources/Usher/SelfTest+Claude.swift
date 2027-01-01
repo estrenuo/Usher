@@ -67,4 +67,47 @@ extension SelfTest {
         bench.end()
         fake.end()
     }
+
+    /// The bench with a rule that asks Claude, and a folder name from the sender.
+    private static func askingRule(_ bench: Bench) -> Rule {
+        Rule(name: "Invoices", conditions: [Condition(.fileExtension, .equals, text: "txt"), Condition(.claude, .saysYes, text: "an invoice")],
+             actions: [Action(.move, folder: bench.root.appending(path: "out").path, text: "{sender}")])
+    }
+
+    private static func form(_ verdict: String, sender: String = "Northwind", sure: Bool = true) -> String {
+        #"{"answer_1":"\#(verdict)","sender":"\#(sender)","details_sure":\#(sure),"reason":"Seen in the name."}"#
+    }
+
+    static func checkClaude(model: AppModel) async {
+        guard let bench = Bench(model) else { return check("a folder can be added", false) }
+        let fake = FakeClaude(), claude = model.claude, before = claude.command
+        claude.command = fake.command
+        let rule = askingRule(bench)
+        bench.folder.rules = [rule]
+        model.save()
+
+        bench.write("a.txt")
+        bench.write("b.md")
+        guard let open = try? await model.watcher.preview(rule, in: bench.folder.plan) else { return check("the preview works", false) }
+        check("the preview does not ask Claude by itself", open.count == 1 && open[0].undecided != nil && fake.calls == 0)
+        fake.answers(form("yes"))
+        let stopped = await claude.ask(about: open, folderID: bench.folder.uid, access: bench.folder.claudeAccess) {}
+        let seen = try? await model.watcher.preview(rule, in: bench.folder.plan)
+        check("asked from the preview, it shows where the file goes", stopped == nil && seen?.first?.final.url.path.hasSuffix("out/Northwind/a.txt") == true && bench.has("in/a.txt"))
+        check("Claude sees no text when the folder says so", fake.input.contains("a.txt") && !fake.input.contains(#""text""#))
+        model.turnOn(rule, in: bench.folder.uid, for: .allFiles(chosen: Set(open.map(\.id)), leaveAlone: []))
+        check("the real run does the same and does not ask again", await wait { bench.has("out/Northwind/a.txt") } && fake.calls == 1)
+
+        bench.write("c.txt")
+        check("a new file is asked about and sorted", await wait { bench.has("out/Northwind/c.txt") } && fake.calls == 2)
+        fake.answers(form("no"))
+        bench.write("d.txt")
+        _ = await wait { fake.calls == 3 }
+        try? await Task.sleep(for: .seconds(3))
+        check("after a no the file stays, and is not asked about again", bench.has("in/d.txt") && fake.calls == 3 && bench.has("in/b.md"))
+
+        claude.command = before
+        bench.end()
+        fake.end()
+    }
 }

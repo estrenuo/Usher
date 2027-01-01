@@ -13,11 +13,12 @@ final class Watcher {
     var isPaused: Bool {
         didSet {
             if !Store.isOverridden { UserDefaults.standard.set(isPaused, forKey: "watcher.paused") }
-            if !isPaused { check() }
+            if !isPaused { check(); claude.work() }
         }
     }
 
     @ObservationIgnored private let container: ModelContainer
+    @ObservationIgnored private let claude: ClaudeDesk
     @ObservationIgnored private let sorter = Sorter()
     /// Which rules have had which file, from the activity log.
     @ObservationIgnored private var history: History = [:]
@@ -25,14 +26,17 @@ final class Watcher {
     @ObservationIgnored private var events: FolderEvents?
     @ObservationIgnored private var watched: [String] = []
     @ObservationIgnored private var due: Set<UUID> = []
+    /// What this round left for Claude or the user.
+    @ObservationIgnored private var pending: Set<UUID> = []
     @ObservationIgnored private var round: Task<Void, Never>?
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var isStarted = false
 
     private var context: ModelContext { container.mainContext }
 
-    init(container: ModelContainer) {
+    init(container: ModelContainer, claude: ClaudeDesk) {
         self.container = container
+        self.claude = claude
         isPaused = !Store.isOverridden && UserDefaults.standard.bool(forKey: "watcher.paused")
         for entry in (try? container.mainContext.fetch(FetchDescriptor<ActivityEntry>())) ?? [] where entry.status != .failed || !entry.steps.isEmpty {
             history[entry.fileID, default: []].insert(entry.ruleID)
@@ -42,6 +46,8 @@ final class Watcher {
     func start() {
         guard !isStarted else { return }
         isStarted = true
+        claude.isPaused = { [weak self] in self?.isPaused ?? true }
+        claude.onAnswer = { [weak self] folder in self?.schedule([folder]) }
         // Rules about age come due without any change in the folder, and a
         // folder on a disk that was away gives no event when it returns.
         let timer = Timer(timeInterval: 300, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.check() } }
@@ -65,6 +71,8 @@ final class Watcher {
             events = FolderEvents(paths: paths) { [weak self] changed in self?.changed(changed) }
         }
         let known = Set(folders.map(\.uid))
+        // Nothing waits in a folder that is not watched.
+        for folder in (try? context.fetch(FetchDescriptor<WatchedFolder>())) ?? [] where !folder.isActive { claude.settle(folderID: folder.uid) }
         folderProblems = folderProblems.filter { known.contains($0.key) }
         check()
     }
@@ -114,15 +122,19 @@ final class Watcher {
         for id in ids {
             // Read again for every folder: the rules may have changed while an earlier one was sorted.
             guard !isPaused, let folder = activeFolders().first(where: { $0.uid == id }) else { continue }
+            pending = []
             do throws(Problem) {
-                let isWaiting = try await sorter.sort(folder.plan, history: history) { await self.record($0, folderID: id) }
-                if isWaiting { waiting.insert(id) }
+                let plan = folder.plan
+                let isWaiting = try await sorter.sort(plan, history: history, answers: claude.answers) { await self.record($0, folderID: id, access: plan.claudeAccess) }
+                // While a file settles the round has not seen everything.
+                if isWaiting { waiting.insert(id) } else { claude.settle(folderID: id, except: pending) }
                 if folderProblems[id] != nil { folderProblems[id] = nil }
             } catch {
                 folderProblems[id] = error
             }
         }
         schedule(waiting, after: Sorter.settleTime + 0.2)
+        claude.work()
     }
 
     private func enqueue(_ work: @escaping () async -> Void) {
@@ -144,7 +156,8 @@ final class Watcher {
 
     // MARK: The log
 
-    private func record(_ outcome: Outcome, folderID: UUID) {
+    private func record(_ outcome: Outcome, folderID: UUID, access: ClaudeAccess) {
+        if let item = claude.note(outcome, folderID: folderID, access: access) { pending.insert(item) }
         for run in outcome.runs {
             let failedEmpty = run.problem != nil && run.steps.isEmpty
             let entry = failedEmpty ? earlierFailure(file: run.idAfter, rule: run.ruleID) : nil
@@ -176,14 +189,15 @@ final class Watcher {
     // MARK: Asked by the user
 
     func preview(_ rule: Rule, in plan: FolderPlan) async throws(Problem) -> [Outcome] {
-        try await sorter.preview(rule, in: plan, history: history)
+        try await sorter.preview(rule, in: plan, history: history, answers: claude.answers)
     }
 
     func apply(_ rule: Rule, in plan: FolderPlan, to chosen: Set<String>) {
         guard !chosen.isEmpty else { return }
         enqueue {
             do throws(Problem) {
-                try await self.sorter.apply(rule, in: plan, to: chosen, history: self.history) { await self.record($0, folderID: plan.id) }
+                try await self.sorter.apply(rule, in: plan, to: chosen, history: self.history, answers: self.claude.answers) { await self.record($0, folderID: plan.id, access: plan.claudeAccess) }
+                self.claude.work()
             } catch {
                 self.folderProblems[plan.id] = error
             }

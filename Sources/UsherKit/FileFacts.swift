@@ -39,6 +39,8 @@ public struct FileFacts: Sendable {
     public var isInCloudOnly: Bool
     /// The text inside. Empty for a file without text, nil when it cannot be read right now.
     public var contents: @Sendable () -> String?
+    /// What Claude found in it, for the rule that has the file now.
+    public var details: [Detail: String] = [:]
 
     public init(id: String, url: URL, size: Int64 = 0, created: Date = .now, modified: Date = .now, added: Date = .now,
                 tags: [String] = [], sources: [String] = [], isInCloudOnly: Bool = false,

@@ -26,6 +26,7 @@ enum SelfTest {
         ("sorting", { await checkSorting(model: $0) }),
         ("preview", { await checkPreview(model: $0) }),
         ("describe", { await checkDescribe(model: $0) }),
+        ("claude", { await checkClaude(model: $0) }),
         ("window", { await checkWindow(model: $0) }),
         ("words", { _ in checkWords() }),
     ]

@@ -2,6 +2,17 @@ import Foundation
 import Testing
 @testable import UsherKit
 
+extension Rule {
+    /// Yes or no, or nil when it cannot be told yet.
+    func matches(_ facts: FileFacts, now: Date) -> Bool? {
+        switch decide(facts, now: now) {
+        case .yes: true
+        case .no: false
+        default: nil
+        }
+    }
+}
+
 @Suite struct RuleTests {
     private func match(_ condition: Condition, _ facts: FileFacts) -> Bool? {
         Rule(name: "r", conditions: [condition]).matches(facts, now: .now)

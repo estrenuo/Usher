@@ -17,6 +17,7 @@ nonisolated extension Condition.Field {
         case .tags: String(localized: "Tags")
         case .source: String(localized: "Downloaded from")
         case .contents: String(localized: "Text inside")
+        case .claude: "Claude"
         }
     }
 }
@@ -34,6 +35,8 @@ nonisolated extension Condition.Comparison {
         case .smallerThan: String(localized: "is smaller than")
         case .olderThan: String(localized: "is more than")
         case .newerThan: String(localized: "is less than")
+        case .saysYes: String(localized: "says yes to")
+        case .saysNo: String(localized: "says no to")
         }
     }
 }
@@ -141,6 +144,15 @@ nonisolated extension ClaudeTrouble {
         case .limitReached: String(localized: "Your Claude plan has reached its limit for now.")
         case .offline: String(localized: "Claude cannot be reached right now.")
         case .badAnswer: String(localized: "Claude gave no usable answer.")
+        }
+    }
+}
+
+nonisolated extension ClaudeGate.Reason {
+    var text: String {
+        switch self {
+        case .maximum: String(localized: "The daily maximum is reached. The other files wait until tomorrow.")
+        case .trouble(let trouble): trouble.text
         }
     }
 }

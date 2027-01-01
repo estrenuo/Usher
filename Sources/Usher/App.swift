@@ -126,7 +126,7 @@ enum Store {
     /// it does not list. A new @Model goes into this list.
     static func makeContainer() -> ModelContainer {
         do {
-            return try ModelContainer(for: WatchedFolder.self, ActivityEntry.self, configurations: ModelConfiguration(url: url))
+            return try ModelContainer(for: WatchedFolder.self, ActivityEntry.self, ClaudeItem.self, configurations: ModelConfiguration(url: url))
         } catch {
             fatalError("Could not open the database at \(url.path): \(error)")
         }

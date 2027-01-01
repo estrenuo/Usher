@@ -27,7 +27,7 @@ final class AppModel {
 
     let container: ModelContainer
     let watcher: Watcher
-    let claude = ClaudeDesk()
+    let claude: ClaudeDesk
     var page: Page? = .activity { didSet { selectedRule = nil; syncMenus() } }
     var selectedRule: UUID? { didSet { syncMenus() } }
     var selectedEntry: UUID? { didSet { syncMenus() } }
@@ -43,7 +43,8 @@ final class AppModel {
 
     init(container: ModelContainer) {
         self.container = container
-        watcher = Watcher(container: container)
+        claude = ClaudeDesk(container: container)
+        watcher = Watcher(container: container, claude: claude)
         if let first = folders().first { page = .folder(first.uid) }
         syncMenus()
     }
@@ -96,6 +97,7 @@ final class AppModel {
     /// Stops watching. The files and the folder itself stay as they are.
     func removeFolder(_ folder: WatchedFolder) {
         if page == .folder(folder.uid) { page = .activity }
+        claude.forget(folderID: folder.uid)
         context.delete(folder)
         save()
     }

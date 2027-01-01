@@ -38,8 +38,33 @@ public struct Outcome: Sendable, Identifiable {
     public var original: FileFacts
     public var final: FileFacts
     public var runs: [Run] = []
-    /// The rule that could not be decided, because the file's text cannot be read right now.
-    public var undecided: String?
+    /// The rule that could not be decided, and why. No lower rule got the file.
+    public var undecided: Undecided?
+
+    public struct Undecided: Sendable {
+        public enum Reason: Sendable, Equatable {
+            /// The file's text cannot be read right now.
+            case unreadable
+            /// Claude has not been asked yet.
+            case ask(ClaudeNeed)
+            /// Claude was asked and is not sure, so the user decides.
+            case unsure(ClaudeAnswer)
+            /// The rule asks Claude, and the folder shows Claude nothing.
+            case forbidden
+        }
+
+        public var ruleID: UUID
+        public var ruleName: String
+        public var reason: Reason
+    }
+
+    /// Something for the user or the log: a file that was touched, or one that waits for Claude or the user.
+    var isNews: Bool {
+        switch undecided?.reason {
+        case .ask, .unsure: true
+        default: !runs.isEmpty
+        }
+    }
     public var id: String { original.id }
 }
 
@@ -62,7 +87,7 @@ public actor Sorter {
     /// One round over a folder. `report` runs after every file, so what was done
     /// is written down before the next file is touched. Returns true when files
     /// are still settling and a next round is needed soon.
-    public func sort(_ plan: FolderPlan, history: History, now: Date = .now,
+    public func sort(_ plan: FolderPlan, history: History, answers: Answers = [:], now: Date = .now,
                      report: @Sendable (Outcome) async -> Void) async throws(Problem) -> Bool {
         let files = try files(in: plan)
         let rules = plan.rules.filter { $0.isOn && $0.issues.isEmpty }
@@ -73,8 +98,9 @@ public actor Sorter {
             if let time = retryAt[facts.id], time > now { continue }
             guard isSettled(facts, now: now) else { waiting = true; continue }
             var performer = Performer(isRehearsal: false)
-            let outcome = Self.process(facts, rules: rules, ran: history[facts.id] ?? [], now: now, performer: &performer)
-            guard !outcome.runs.isEmpty else { continue }
+            let outcome = Self.process(facts, rules: rules, ran: history[facts.id] ?? [], answers: answers, access: plan.claudeAccess, now: now, performer: &performer)
+            guard outcome.isNews else { continue }
+            guard !outcome.runs.isEmpty else { await report(outcome); continue }
             seen[facts.id] = nil
             retryAt[outcome.final.id] = outcome.runs.contains { $0.problem != nil } ? now.addingTimeInterval(Self.retryTime) : nil
             await report(outcome)
@@ -95,25 +121,25 @@ public actor Sorter {
 
     /// What one rule would do to the files that are there now. Touches nothing.
     /// Only files the rule reaches, given the rules above it, are listed.
-    public func preview(_ rule: Rule, in plan: FolderPlan, history: History, now: Date = .now) throws(Problem) -> [Outcome] {
+    public func preview(_ rule: Rule, in plan: FolderPlan, history: History, answers: Answers = [:], now: Date = .now) throws(Problem) -> [Outcome] {
         let rules = Self.rules(of: plan, trying: rule)
         var performer = Performer(isRehearsal: true)
         return try files(in: plan).compactMap { facts in
             // A file the rule has had before is not listed: it would not get it again.
             guard history[facts.id]?.contains(rule.id) != true else { return nil }
-            let outcome = Self.process(facts, rules: rules, ran: history[facts.id] ?? [], now: now, trying: rule.id, performer: &performer)
-            return outcome.runs.contains { $0.ruleID == rule.id } || outcome.undecided == rule.name ? outcome : nil
+            let outcome = Self.process(facts, rules: rules, ran: history[facts.id] ?? [], answers: answers, access: plan.claudeAccess, now: now, trying: rule.id, performer: &performer)
+            return outcome.runs.contains { $0.ruleID == rule.id } || outcome.undecided?.ruleID == rule.id ? outcome : nil
         }
     }
 
     /// Does what the preview showed, for the chosen files only.
-    public func apply(_ rule: Rule, in plan: FolderPlan, to chosen: Set<String>, history: History, now: Date = .now,
+    public func apply(_ rule: Rule, in plan: FolderPlan, to chosen: Set<String>, history: History, answers: Answers = [:], now: Date = .now,
                       report: @Sendable (Outcome) async -> Void) async throws(Problem) {
         let rules = Self.rules(of: plan, trying: rule)
         for facts in try files(in: plan) where chosen.contains(facts.id) {
             var performer = Performer(isRehearsal: false)
-            let outcome = Self.process(facts, rules: rules, ran: history[facts.id] ?? [], now: now, trying: rule.id, performer: &performer)
-            if !outcome.runs.isEmpty { await report(outcome) }
+            let outcome = Self.process(facts, rules: rules, ran: history[facts.id] ?? [], answers: answers, access: plan.claudeAccess, now: now, trying: rule.id, performer: &performer)
+            if outcome.isNews { await report(outcome) }
         }
     }
 
@@ -128,20 +154,34 @@ public actor Sorter {
 
     /// Takes a file past the rules, top to bottom. The first match wins, unless
     /// that rule says to keep matching; the next rules then see the result.
-    static func process(_ facts: FileFacts, rules: [Rule], ran: Set<UUID>, now: Date, trying: UUID? = nil,
-                        performer: inout Performer) -> Outcome {
+    static func process(_ facts: FileFacts, rules: [Rule], ran: Set<UUID>, answers: Answers = [:], access: ClaudeAccess = .metadata, now: Date,
+                        trying: UUID? = nil, performer: inout Performer) -> Outcome {
         var outcome = Outcome(original: facts, final: facts)
-        for rule in rules {
-            guard let matches = rule.matches(outcome.final, now: now) else {
-                // Going on could hand the file to a rule that was not meant for it.
-                outcome.undecided = rule.name
-                break
-            }
-            guard matches else { continue }
+        rounds: for rule in rules {
             // A file the rule has had, or one that was there before the rule, is
             // left alone. It still counts as matched, so no lower rule grabs it.
-            let isOlder = facts.added < rule.activeSince && rule.id != trying
-            if !ran.contains(rule.id), !isOlder {
+            let mayAct = !ran.contains(rule.id) && (facts.added >= rule.activeSince || rule.id == trying)
+            let file = outcome.final
+            let decision = rule.decide(file, now: now, access: access) { need in
+                // The first action gives a file another id.
+                answers.find(need, for: file, access: access) ?? answers.find(need, for: facts, access: access)
+            }
+            func stop(_ reason: Outcome.Undecided.Reason) {
+                outcome.undecided = Outcome.Undecided(ruleID: rule.id, ruleName: rule.name, reason: reason)
+            }
+            var details: [Detail: String] = [:]
+            switch decision {
+            case .no: continue
+            case .yes(let answer): details = answer?.details ?? [:]
+            // Going on could hand the file to a rule that was not meant for it.
+            case .unreadable: stop(.unreadable); break rounds
+            // No question is worth asking when the rule may not act anyway.
+            case .ask(let need): if mayAct { stop(.ask(need)); break rounds }
+            case .unsure(let answer): if mayAct { stop(.unsure(answer)); break rounds }
+            case .forbidden: if mayAct { stop(.forbidden); break rounds }
+            }
+            if mayAct {
+                outcome.final.details = details
                 let before = outcome.final
                 var run = Outcome.Run(ruleID: rule.id, ruleName: rule.name, steps: [], from: before.url, to: before.url,
                                       idBefore: before.id, idAfter: before.id)

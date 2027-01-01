@@ -34,6 +34,8 @@ enum SeedData {
                  actions: [Action(.move, folder: pictures)], activeSince: Date(timeIntervalSince1970: 1_790_000_000)),
             Rule(name: "Old installers", conditions: [Condition(.kind, .equals, kind: .installer), Condition(.added, .olderThan, number: 30)],
                  actions: [Action(.trash)]),
+            Rule(name: "Contracts", conditions: [Condition(.kind, .equals, kind: .pdf), Condition(.claude, .saysYes, text: "a signed contract")],
+                 actions: [Action(.rename, text: "{document date} {sender} {subject}"), Action(.move, folder: archive, text: "{sender}")]),
         ]
         model.addFolder(root.appending(path: "Desktop"))
         let downloads = model.folders()[0], context = model.container.mainContext
@@ -74,6 +76,8 @@ enum SeedData {
             }),
             ("editor", { model.page = .folder(first.uid); model.editRule(rule, in: first) }),
             ("editor-new", { model.page = .folder(first.uid); model.newRule() }),
+            ("editor-claude", { model.page = .folder(first.uid); model.editRule(first.rules[3], in: first) }),
+            ("preview-claude", { model.page = .folder(first.uid); model.showPreview(of: first.rules[3], in: first.uid) }),
             ("describe", { model.page = .folder(first.uid); model.describeRule() }),
             ("editor-drafted", {
                 let drafted = Rule(name: "Receipts", conditions: [Condition(.kind, .equals, kind: .pdf), Condition(.contents, .contains, text: "receipt")],

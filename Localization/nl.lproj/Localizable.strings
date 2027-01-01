@@ -95,6 +95,8 @@
 "New name" = "Nieuwe naam";
 "Work, Invoice" = "Werk, Factuur";
 "In names and subfolders you can use {name}, {ext}, {year}, {month} and {day}. The date is the day the file was created." = "In namen en submappen kun je {name}, {ext}, {year}, {month} en {day} gebruiken: naam, extensie, jaar, maand en dag. De datum is de dag waarop het bestand is aangemaakt.";
+"Claude can find {sender}, {document date} and {subject}." = "Claude kan {sender}, {document date} en {subject} vinden: afzender, documentdatum en onderwerp.";
+"Claude may see nothing in this folder, so this rule will not act." = "Claude mag niets zien in deze map, dus deze regel doet niets.";
 "Let rules below this one have the file too" = "Geef het bestand ook aan de regels onder deze";
 "Cancel" = "Annuleer";
 "Continue" = "Ga door";
@@ -120,6 +122,9 @@
 "is smaller than" = "is kleiner dan";
 "is more than" = "is meer dan";
 "is less than" = "is minder dan";
+"says yes to" = "zegt ja op";
+"says no to" = "zegt nee op";
+"an invoice for my company" = "een factuur voor mijn bedrijf";
 "PDF" = "PDF";
 "Image" = "Afbeelding";
 "Document" = "Document";
@@ -174,6 +179,17 @@
 "Looking at the files…" = "Bestanden bekijken…";
 "The text in this file cannot be read now, so it is left alone." = "De tekst in dit bestand is nu niet te lezen, dus het blijft met rust.";
 "Nothing to change" = "Niets te veranderen";
+
+"Claude said no to %lld files. They are not in the list." = "Claude zei nee tegen %lld bestanden. Die staan niet in de lijst.";
+"Stop" = "Stop";
+"Claude said no to 1 file. It is not in the list." = "Claude zei nee tegen 1 bestand. Dat staat niet in de lijst.";
+"Ask Claude About 1 File" = "Vraag Claude over 1 bestand";
+"Ask Claude About %lld Files" = "Vraag Claude over %lld bestanden";
+"Claude looks at these files now, so the list shows what will happen" = "Claude bekijkt deze bestanden nu, zodat de lijst toont wat er gaat gebeuren";
+"Claude may see nothing in this folder, so this file is left alone." = "Claude mag niets zien in deze map, dus het bestand blijft met rust.";
+"Claude is not sure. Once the rule is on, you decide in To Review." = "Claude weet het niet zeker. Als de regel aanstaat, beslis jij bij Te beoordelen.";
+"Claude has not looked at this file yet" = "Claude heeft dit bestand nog niet bekeken";
+"The daily maximum is reached. The other files wait until tomorrow." = "Het dagmaximum is bereikt. De andere bestanden wachten tot morgen.";
 
 /* Activity */
 "File" = "Bestand";

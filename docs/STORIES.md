@@ -9,7 +9,7 @@
 | Milestone | done | doing | todo |
 |---|---|---|---|
 | M1 Local rules | 10 | 0 | 0 |
-| M2 Claude | 0 | 3 | 5 |
+| M2 Claude | 0 | 5 | 3 |
 | M3 More reach | 0 | 0 | 6 |
 
 ## M1 Local rules
@@ -160,15 +160,21 @@ As the user, I add the condition "Claude says yes to ...".
 Acceptance:
 - [unit] Claude is asked only when all local conditions pass.
 - [unit] Text in a file that gives orders changes nothing but the answer fields.
-Status: todo
-Source: BRIEF Claude
+- [unit] While Claude has not answered or is not sure, no lower rule gets the file.
+- [self] The preview asks Claude only when I press the button, and the real run uses the same answers without asking again.
+Screens: editor-claude, preview-claude
+UX: One condition row: Claude, says yes to, and the question.
+Status: doing
+Source: BRIEF Claude; built, not merged: UsherKit/Decision.swift, ClaudeJudge.swift, ClaudeDesk, PreviewSheet; DecisionTests, ClaudeJudgeTests, SelfTest checkClaude
 
 ### S-024 Use details Claude finds in names and folders
 As the user, I use {sender}, {document date} and {subject} in a pattern.
 Acceptance:
 - [unit] Details are cleaned and cannot leave the destination folder.
-Status: todo
-Source: BRIEF Main jobs 2
+- [unit] A detail that is missing or guessed leaves the file where it is, for me to decide.
+Screens: editor-claude
+Status: doing
+Source: BRIEF Main jobs 2; built, not merged: UsherKit/Pattern.swift, Decision.swift; DecisionTests, ClaudeJudgeTests
 
 ### S-025 Decide on unsure files myself
 As the user, I approve, change or reject Claude's proposals in a list.
