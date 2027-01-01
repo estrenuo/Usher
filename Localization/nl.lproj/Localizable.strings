@@ -95,6 +95,8 @@
 "New name" = "Nieuwe naam";
 "Work, Invoice" = "Werk, Factuur";
 "In names and subfolders you can use {name}, {ext}, {year}, {month} and {day}. The date is the day the file was created." = "In namen en submappen kun je {name}, {ext}, {year}, {month} en {day} gebruiken: naam, extensie, jaar, maand en dag. De datum is de dag waarop het bestand is aangemaakt.";
+"Claude can find {sender}, {document date} and {subject}." = "Claude kan {sender}, {document date} en {subject} vinden: afzender, documentdatum en onderwerp.";
+"Claude may see nothing in this folder, so this rule will not act." = "Claude mag niets zien in deze map, dus deze regel doet niets.";
 "Let rules below this one have the file too" = "Geef het bestand ook aan de regels onder deze";
 "Cancel" = "Annuleer";
 "Continue" = "Ga door";
@@ -120,6 +122,9 @@
 "is smaller than" = "is kleiner dan";
 "is more than" = "is meer dan";
 "is less than" = "is minder dan";
+"says yes to" = "zegt ja op";
+"says no to" = "zegt nee op";
+"an invoice for my company" = "een factuur voor mijn bedrijf";
 "PDF" = "PDF";
 "Image" = "Afbeelding";
 "Document" = "Document";
@@ -175,6 +180,17 @@
 "The text in this file cannot be read now, so it is left alone." = "De tekst in dit bestand is nu niet te lezen, dus het blijft met rust.";
 "Nothing to change" = "Niets te veranderen";
 
+"Claude said no to %lld files. They are not in the list." = "Claude zei nee tegen %lld bestanden. Die staan niet in de lijst.";
+"Stop" = "Stop";
+"Claude said no to 1 file. It is not in the list." = "Claude zei nee tegen 1 bestand. Dat staat niet in de lijst.";
+"Ask Claude About 1 File" = "Vraag Claude over 1 bestand";
+"Ask Claude About %lld Files" = "Vraag Claude over %lld bestanden";
+"Claude looks at these files now, so the list shows what will happen" = "Claude bekijkt deze bestanden nu, zodat de lijst toont wat er gaat gebeuren";
+"Claude may see nothing in this folder, so this file is left alone." = "Claude mag niets zien in deze map, dus het bestand blijft met rust.";
+"Claude is not sure. Once the rule is on, you decide in To Review." = "Claude weet het niet zeker. Als de regel aanstaat, beslis jij bij Te beoordelen.";
+"Claude has not looked at this file yet" = "Claude heeft dit bestand nog niet bekeken";
+"The daily maximum is reached. The other files wait until tomorrow." = "Het dagmaximum is bereikt. De andere bestanden wachten tot morgen.";
+
 /* Activity */
 "File" = "Bestand";
 "When" = "Wanneer";
@@ -226,6 +242,90 @@
 "Mint" = "Mint";
 "Teal" = "Blauwgroen";
 "Graphite" = "Grafiet";
+
+/* Claude */
+"Claude Code" = "Claude Code";
+"Ready" = "Klaar";
+"Not installed" = "Niet geïnstalleerd";
+"Too old" = "Te oud";
+"Signed out" = "Niet ingelogd";
+"Signed in without a plan" = "Ingelogd zonder abonnement";
+"Usher cannot find the claude command. Install Claude Code and sign in. Rules that do not ask Claude work without it." = "Usher kan de opdracht claude niet vinden. Installeer Claude Code en log in. Regels die Claude niets vragen werken ook zonder.";
+"This version of Claude Code misses options Usher needs. Update it in Terminal:" = "Deze versie van Claude Code mist opties die Usher nodig heeft. Werk hem bij in Terminal:";
+"Sign in with your Claude plan in Terminal:" = "Log in met je Claude-abonnement in Terminal:";
+"Claude Code uses an API key or another service, which is billed apart from a plan. Sign in with your Claude plan in Terminal:" = "Claude Code gebruikt een API-sleutel of een andere dienst, die apart wordt afgerekend. Log in met je Claude-abonnement in Terminal:";
+"Copy" = "Kopieer";
+"Copy the command" = "Kopieer de opdracht";
+"How to Install Claude Code" = "Zo installeer je Claude Code";
+"Check Again" = "Controleer opnieuw";
+"Usher runs your own Claude Code with your own plan, and is meant for your own use. It never sees or keeps your login. What you ask counts toward the limits of your plan." = "Usher gebruikt je eigen Claude Code met je eigen abonnement, en is bedoeld voor eigen gebruik. Je login ziet of bewaart Usher nooit. Wat je vraagt telt mee voor de limieten van je abonnement.";
+
+"Claude may see" = "Claude mag zien";
+"Nothing" = "Niets";
+"Name and details" = "Naam en kenmerken";
+"Text inside too" = "Ook de tekst in het bestand";
+"Rules in this folder cannot ask Claude about a file." = "Regels in deze map kunnen Claude niets over een bestand vragen.";
+"Only when a rule asks: name, kind, size, dates, tags and the site it came from." = "Alleen als een regel erom vraagt: naam, soort, grootte, datums, tags en de site van herkomst.";
+"Only when a rule asks: name, details and the first 8,000 characters of the text." = "Alleen als een regel erom vraagt: naam, kenmerken en de eerste 8000 tekens van de tekst.";
+
+"Claude is not ready: %@. See Settings > Claude." = "Claude is niet klaar: %@. Kijk bij Instellingen > Claude.";
+"Your Claude plan has reached its limit for now." = "Je Claude-abonnement zit voor nu aan zijn limiet.";
+"Claude cannot be reached right now." = "Claude is nu niet bereikbaar.";
+"Claude gave no usable answer." = "Claude gaf geen bruikbaar antwoord.";
+
+/* A rule from a sentence */
+"Describe Rule" = "Beschrijf regel";
+"Describe Rule…" = "Beschrijf regel…";
+"Describe a Rule" = "Beschrijf een regel";
+"Let Claude write a rule from a sentence (Option-Command-N)" = "Laat Claude een regel schrijven uit een zin (Option-Command-N)";
+"Claude turns your sentence into a rule. You read and change it before it does anything." = "Claude maakt van je zin een regel. Je leest en wijzigt hem voordat hij iets doet.";
+"Sentence" = "Zin";
+"Move PDF invoices to Documents/Invoices and put the date in front of the name" = "Verplaats pdf-facturen naar Documenten/Facturen en zet de datum voor de naam";
+"Claude gets this sentence, and nothing about your files." = "Claude krijgt deze zin, en niets over je bestanden.";
+"Claude is writing the rule…" = "Claude schrijft de regel…";
+"Write Rule" = "Schrijf regel";
+"Claude could not make a rule of this. Try it in other words." = "Claude kon hier geen regel van maken. Probeer het in andere woorden.";
+"Usher cannot find the folder %@. Choose it below." = "Usher kan de map %@ niet vinden. Kies hem hieronder.";
+
+/* To review */
+"To Review" = "Te beoordelen";
+"Review" = "Beoordeel";
+"Files to Review" = "Bestanden om te beoordelen";
+"1 file to review…" = "1 bestand te beoordelen…";
+"%lld files to review…" = "%lld bestanden te beoordelen…";
+"For You to Decide" = "Aan jou de keuze";
+"Nothing to Review" = "Niets te beoordelen";
+"When Claude is not sure about a file, it stays where it is and shows up here." = "Als Claude een bestand niet zeker weet, blijft het staan en verschijnt het hier.";
+"Select a file to see what Claude proposes." = "Selecteer een bestand om te zien wat Claude voorstelt.";
+"Is in" = "Staat in";
+"What Claude says" = "Wat Claude zegt";
+"Yes" = "Ja";
+"No" = "Nee";
+"Not sure" = "Niet zeker";
+"Details" = "Details";
+"Sender" = "Afzender";
+"Document date" = "Documentdatum";
+"Subject" = "Onderwerp";
+"Change what is not right, and fill in what is missing." = "Pas aan wat niet klopt en vul aan wat ontbreekt.";
+"What will happen" = "Wat er gaat gebeuren";
+"Fill in every detail first. Write the date like 2026-03-07." = "Vul eerst elk detail in. Schrijf de datum als 2026-03-07.";
+"The file is no longer there." = "Het bestand is er niet meer.";
+"Approve" = "Keur goed";
+"Leave It Alone" = "Laat met rust";
+"Do this with the file (Command-Return)" = "Doe dit met het bestand (Command-Return)";
+"The file stays where it is, and this rule does not get it again (Option-Command-Return)" = "Het bestand blijft staan en deze regel krijgt het niet opnieuw (Option-Command-Return)";
+
+/* The queue */
+"Waiting for Claude" = "Wacht op Claude";
+"Try Now" = "Probeer nu";
+"Ask Claude again about the files that wait (Option-Command-R)" = "Vraag Claude opnieuw naar de wachtende bestanden (Option-Command-R)";
+"Ask Claude Again Now" = "Vraag Claude nu opnieuw";
+"Claude has not looked at this file yet. You can wait, or decide yourself." = "Claude heeft dit bestand nog niet bekeken. Wacht af of beslis zelf.";
+"1 file waits for Claude" = "1 bestand wacht op Claude";
+"%lld files wait for Claude" = "%lld bestanden wachten op Claude";
+"Files a day, at most" = "Hoogstens per dag";
+"Looked at today" = "Vandaag bekeken";
+"Files over the maximum stay where they are and wait until the next day. When your plan has no room left or Claude cannot be reached, files wait until it works again." = "Bestanden boven het maximum blijven staan en wachten tot de volgende dag. Is de limiet van je abonnement bereikt of is Claude onbereikbaar, dan wachten bestanden tot het weer kan.";
 
 /* The same in both languages */
 "Usher" = "Usher";

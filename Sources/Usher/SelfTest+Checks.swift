@@ -4,7 +4,7 @@ import UsherKit
 
 extension SelfTest {
     /// A fresh watched folder and a destination in /tmp, with one rule: text files go to the destination.
-    private struct Bench {
+    struct Bench {
         let root = URL(fileURLWithPath: "/tmp/Usher-selftest-\(UUID().uuidString)", isDirectory: true)
         let model: AppModel
         let folder: WatchedFolder
@@ -33,7 +33,7 @@ extension SelfTest {
         }
     }
 
-    private static func wait(_ seconds: Double = 12, until done: () -> Bool) async -> Bool {
+    static func wait(_ seconds: Double = 12, until done: () -> Bool) async -> Bool {
         let end = Date.now.addingTimeInterval(seconds)
         while Date.now < end {
             if done() { return true }
@@ -42,7 +42,7 @@ extension SelfTest {
         return done()
     }
 
-    private static func entries(_ model: AppModel) -> [ActivityEntry] {
+    static func entries(_ model: AppModel) -> [ActivityEntry] {
         (try? model.container.mainContext.fetch(FetchDescriptor<ActivityEntry>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
     }
 
@@ -53,6 +53,11 @@ extension SelfTest {
         model.addFolder(URL(fileURLWithPath: bench.root.appending(path: "in").path + "/"))
         check("adding the same folder again keeps one", model.folders().count == count)
         check("the rules survive being saved", model.currentFolder?.rules == [bench.rule])
+        check("Claude sees no text of a new folder", bench.folder.plan.claudeAccess == .metadata)
+        bench.folder.claudeAccess = .contents
+        model.save()
+        check("what Claude may see is kept per folder", bench.folder.plan.claudeAccess == .contents
+            && model.folders().filter { $0.claudeAccess == .contents }.count == 1)
         bench.end()
         check("a removed folder leaves the list", model.folders().count == count - 1)
     }
@@ -156,13 +161,13 @@ extension SelfTest {
 
     /// Every word of a rule has a Dutch text. Words that are the same in both languages are listed.
     static func checkWords() {
-        let same: Set<String> = ["PDF", "Document", "Spreadsheet", "Audio", "Video", "Tags", "is"]
+        let same: Set<String> = ["Claude", "PDF", "Document", "Spreadsheet", "Audio", "Video", "Tags", "is"]
         guard let path = Bundle.main.path(forResource: "nl", ofType: "lproj"), let dutch = Bundle(path: path) else {
             return check("the Dutch texts are in the app", false)
         }
         guard Bundle.main.preferredLocalizations.first == "en" else { return print("SKIP words: run the self-test in English") }
         let words = Condition.Field.allCases.map(\.title) + Condition.Comparison.allCases.map(\.title) + FileKind.allCases.map(\.title)
-            + Action.Kind.allCases.map(\.title) + Rule.Match.allCases.map(\.title)
+            + Action.Kind.allCases.map(\.title) + Rule.Match.allCases.map(\.title) + ClaudeAccess.allCases.map(\.title)
         let missing = words.filter { !same.contains($0) && dutch.localizedString(forKey: $0, value: nil, table: nil) == $0 }
         check("every word of a rule has a Dutch text", missing.isEmpty, missing.joined(separator: ", "))
     }

@@ -25,6 +25,11 @@ enum SelfTest {
         ("folders", { await checkFolders(model: $0) }),
         ("sorting", { await checkSorting(model: $0) }),
         ("preview", { await checkPreview(model: $0) }),
+        ("describe", { await checkDescribe(model: $0) }),
+        ("claude", { await checkClaude(model: $0) }),
+        ("queue", { await checkQueue(model: $0) }),
+        ("review", { await checkReview(model: $0) }),
+        ("scans", { await checkScans(model: $0) }),
         ("window", { await checkWindow(model: $0) }),
         ("words", { _ in checkWords() }),
     ]

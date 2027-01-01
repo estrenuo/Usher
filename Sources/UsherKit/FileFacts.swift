@@ -1,5 +1,4 @@
 import Foundation
-import PDFKit
 import UniformTypeIdentifiers
 
 public enum FileKind: String, Codable, Sendable, CaseIterable {
@@ -39,6 +38,8 @@ public struct FileFacts: Sendable {
     public var isInCloudOnly: Bool
     /// The text inside. Empty for a file without text, nil when it cannot be read right now.
     public var contents: @Sendable () -> String?
+    /// What Claude found in it, for the rule that has the file now.
+    public var details: [Detail: String] = [:]
 
     public init(id: String, url: URL, size: Int64 = 0, created: Date = .now, modified: Date = .now, added: Date = .now,
                 tags: [String] = [], sources: [String] = [], isInCloudOnly: Bool = false,
@@ -122,27 +123,5 @@ enum ExtendedAttribute {
     static func write(_ data: Data?, _ name: String, at path: String) {
         guard let data else { removexattr(path, name, 0); return }
         _ = data.withUnsafeBytes { setxattr(path, name, $0.baseAddress, data.count, 0, 0) }
-    }
-}
-
-/// Reads the text in PDF and plain text files, on this Mac.
-enum FileText {
-    static let longest = 200_000
-
-    static func read(_ url: URL) -> String? {
-        let type = UTType(filenameExtension: url.pathExtension)
-        if type?.conforms(to: .pdf) == true {
-            guard let pdf = PDFDocument(url: url), !pdf.isLocked else { return nil }
-            var text = ""
-            for index in 0..<pdf.pageCount where text.count < longest {
-                text += (pdf.page(at: index)?.string ?? "") + "\n"
-            }
-            return text
-        }
-        guard type?.conforms(to: .text) == true else { return "" }
-        guard let file = try? FileHandle(forReadingFrom: url) else { return nil }
-        defer { try? file.close() }
-        guard let data = try? file.read(upToCount: longest) else { return "" }
-        return String(decoding: data, as: UTF8.self)
     }
 }

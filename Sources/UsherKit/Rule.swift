@@ -28,27 +28,11 @@ public struct Rule: Codable, Sendable, Identifiable, Hashable {
         self.activeSince = activeSince
     }
 
-    /// True or false, or nil when a fact that decides it cannot be read right now.
-    public func matches(_ facts: FileFacts, now: Date) -> Bool? {
-        guard !conditions.isEmpty else { return false }
-        // The text of a file is slow to read, so those conditions come last.
-        let ordered = conditions.filter { $0.field != .contents } + conditions.filter { $0.field == .contents }
-        let decisive = match == .any
-        var unknown = false
-        for condition in ordered {
-            switch condition.holds(for: facts, now: now) {
-            case decisive?: return decisive
-            case nil: unknown = true
-            default: break
-            }
-        }
-        return unknown ? nil : !decisive
-    }
 }
 
 public struct Condition: Codable, Sendable, Identifiable, Hashable {
     public enum Field: String, Codable, Sendable, CaseIterable {
-        case name, fileExtension, kind, size, added, created, modified, tags, source, contents
+        case name, fileExtension, kind, size, added, created, modified, tags, source, contents, claude
 
         public var comparisons: [Comparison] {
             switch self {
@@ -57,6 +41,7 @@ public struct Condition: Codable, Sendable, Identifiable, Hashable {
             case .fileExtension, .kind: [.equals, .doesNotEqual]
             case .size: [.largerThan, .smallerThan]
             case .added, .created, .modified: [.olderThan, .newerThan]
+            case .claude: [.saysYes, .saysNo]
             }
         }
 
@@ -72,6 +57,7 @@ public struct Condition: Codable, Sendable, Identifiable, Hashable {
     public enum Comparison: String, Codable, Sendable, CaseIterable {
         case contains, doesNotContain, beginsWith, endsWith, equals, doesNotEqual
         case largerThan, smallerThan, olderThan, newerThan
+        case saysYes, saysNo
     }
 
     public var id: UUID
@@ -109,10 +95,12 @@ public struct Condition: Codable, Sendable, Identifiable, Hashable {
         case .added: compare(facts.added, now)
         case .created: compare(facts.created, now)
         case .modified: compare(facts.modified, now)
+        // Not for the file itself to say: see Rule.decide.
+        case .claude: nil
         }
     }
 
-    private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     /// "jpg, .PNG" means either one.
     private var extensions: [String] {

@@ -35,8 +35,25 @@ struct UsherApp: App {
                 Button("New Rule…") { model.newRule() }
                     .keyboardShortcut("n")
                     .disabled(!menu.hasFolder)
+                Button("Describe Rule…") { model.describeRule() }
+                    .keyboardShortcut("n", modifiers: [.command, .option])
+                    .disabled(!menu.hasFolder)
                 Button("Add Folder…") { model.chooseFolders() }
                     .keyboardShortcut("n", modifiers: [.command, .shift])
+            }
+            CommandMenu("Review") {
+                Button("Files to Review") { MainWindow.show(); model.page = .review }
+                    .keyboardShortcut("l", modifiers: [.command, .option])
+                Divider()
+                Button("Approve") { model.approveItem() }
+                    .keyboardShortcut(.return)
+                    .disabled(!menu.canApprove)
+                Button("Leave It Alone") { model.rejectItem() }
+                    .keyboardShortcut(.return, modifiers: [.command, .option])
+                    .disabled(!menu.hasItem)
+                Divider()
+                Button("Ask Claude Again Now") { model.claude.retry() }
+                    .keyboardShortcut("r", modifiers: [.command, .option])
             }
             CommandMenu("Rules") {
                 Button("Edit Rule…") { if let folder = model.currentFolder, let rule = model.currentRule { model.editRule(rule, in: folder) } }
@@ -123,7 +140,7 @@ enum Store {
     /// it does not list. A new @Model goes into this list.
     static func makeContainer() -> ModelContainer {
         do {
-            return try ModelContainer(for: WatchedFolder.self, ActivityEntry.self, configurations: ModelConfiguration(url: url))
+            return try ModelContainer(for: WatchedFolder.self, ActivityEntry.self, ClaudeItem.self, configurations: ModelConfiguration(url: url))
         } catch {
             fatalError("Could not open the database at \(url.path): \(error)")
         }

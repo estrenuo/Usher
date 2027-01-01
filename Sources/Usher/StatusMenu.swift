@@ -54,6 +54,15 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         for (id, problem) in model.watcher.folderProblems {
             menu.addItem(text("\(model.folder(id)?.name ?? ""): \(problem.text)"))
         }
+        let waiting = model.claude.items(.review).count
+        if waiting > 0 {
+            menu.addItem(button(waiting == 1 ? String(localized: "1 file to review…") : String(localized: "\(waiting) files to review…"), #selector(review)))
+        }
+        let queued = model.claude.items(.waiting).count
+        if queued > 0, let wait = model.claude.gate.wait() {
+            menu.addItem(text(queued == 1 ? String(localized: "1 file waits for Claude") : String(localized: "\(queued) files wait for Claude")))
+            menu.items.last?.subtitle = wait.reason.text
+        }
         menu.addItem(.separator())
         let recent = latest()
         if !recent.isEmpty {
@@ -107,6 +116,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     @objc private func togglePause() { model.togglePause() }
     @objc private func checkNow() { model.watcher.check() }
+    @objc private func review() {
+        MainWindow.show()
+        model.page = .review
+    }
     @objc private func open() { MainWindow.show() }
     @objc private func quit() { NSApp.terminate(nil) }
     @objc private func reveal(_ item: NSMenuItem) { if let path = item.representedObject as? String { AppModel.reveal(path) } }

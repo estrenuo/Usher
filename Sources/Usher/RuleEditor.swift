@@ -9,18 +9,24 @@ struct RuleEditor: View {
     let folderID: UUID
     let original: Rule
     let isNew: Bool
+    /// Something to look at first, in a rule Claude wrote.
+    let note: String?
     @State private var rule: Rule
 
-    init(folderID: UUID, original: Rule, isNew: Bool) {
+    init(folderID: UUID, original: Rule, isNew: Bool, note: String? = nil) {
         self.folderID = folderID
         self.original = original
         self.isNew = isNew
+        self.note = note
         _rule = State(initialValue: original)
     }
 
     var body: some View {
         VStack(spacing: 0) {
             Form {
+                if let note {
+                    Section { Label(note, systemImage: "folder.badge.questionmark") }
+                }
                 Section {
                     TextField("Name", text: $rule.name, prompt: Text("For example: Invoices"))
                 }
@@ -47,8 +53,11 @@ struct RuleEditor: View {
                 } header: {
                     Text("Then")
                 } footer: {
-                    Text("In names and subfolders you can use {name}, {ext}, {year}, {month} and {day}. The date is the day the file was created.")
-                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        Text("In names and subfolders you can use {name}, {ext}, {year}, {month} and {day}. The date is the day the file was created.")
+                        Text("Claude can find {sender}, {document date} and {subject}.")
+                    }
+                    .foregroundStyle(.secondary)
                 }
                 Section {
                     Toggle("Let rules below this one have the file too", isOn: $rule.keepsMatching)
@@ -59,8 +68,8 @@ struct RuleEditor: View {
             .fitsContent(max: 560)
             Divider()
             HStack(spacing: Space.sm) {
-                if let issue = rule.issues.first {
-                    Label(issue.text, systemImage: "info.circle")
+                if let issue = rule.issues.first?.text ?? blocked {
+                    Label(issue, systemImage: "info.circle")
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -74,6 +83,12 @@ struct RuleEditor: View {
         }
         .frame(width: 680)
         .noInitialFocus()
+    }
+
+    /// The rule asks Claude and the folder does not let it see anything.
+    private var blocked: String? {
+        guard rule.usesClaude, model.folder(folderID)?.claudeAccess == .nothing else { return nil }
+        return String(localized: "Claude may see nothing in this folder, so this rule will not act.")
     }
 
     /// The next step is the preview, unless the change does not touch what the rule does.
@@ -136,8 +151,18 @@ private struct ConditionRow: View {
                 Text(condition.field == .size ? "MB" : "days ago")
             }
         } else {
-            TextField("Value", text: $condition.text, prompt: condition.field == .fileExtension ? Text(verbatim: "pdf, docx") : nil)
+            TextField("Value", text: $condition.text, prompt: example)
                 .textFieldStyle(.roundedBorder)
+        }
+    }
+}
+
+extension ConditionRow {
+    private var example: Text? {
+        switch condition.field {
+        case .fileExtension: Text(verbatim: "pdf, docx")
+        case .claude: Text("an invoice for my company")
+        default: nil
         }
     }
 }

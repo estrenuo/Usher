@@ -34,6 +34,8 @@ enum SeedData {
                  actions: [Action(.move, folder: pictures)], activeSince: Date(timeIntervalSince1970: 1_790_000_000)),
             Rule(name: "Old installers", conditions: [Condition(.kind, .equals, kind: .installer), Condition(.added, .olderThan, number: 30)],
                  actions: [Action(.trash)]),
+            Rule(name: "Contracts", conditions: [Condition(.kind, .equals, kind: .pdf), Condition(.claude, .saysYes, text: "a signed contract")],
+                 actions: [Action(.rename, text: "{document date} {sender} {subject}"), Action(.move, folder: archive, text: "{sender}")]),
         ]
         model.addFolder(root.appending(path: "Desktop"))
         let downloads = model.folders()[0], context = model.container.mainContext
@@ -53,6 +55,22 @@ enum SeedData {
         add("sunset.jpg", 1, [], to: root.appending(path: "Downloads/sunset.jpg").path, hours: 3, status: .failed, problem: .folderMissing("/Volumes/Photos"))
         add("Editor 9.dmg", 2, [.trashed(from: old, to: "/tmp/Usher-sample/Trash/Editor 9.dmg")], to: "/tmp/Usher-sample/Trash/Editor 9.dmg", hours: 27)
         add("cat.png", 1, [.moved(from: old, to: "\(pictures)/cat.png", madeFolders: [])], to: root.appending(path: "Downloads/cat.png").path, hours: 50, status: .undone)
+        model.claude.pretend(.ready, used: 12)
+        let contracts = downloads.rules[3]
+        func ask(_ name: String, _ answer: ClaudeAnswer?) {
+            let item = ClaudeItem(folderID: downloads.uid, ruleID: contracts.id, ruleName: contracts.name, fileID: UUID().uuidString)
+            item.path = root.appending(path: "Downloads/\(name)").path
+            item.need = ClaudeNeed(questions: ["a signed contract"], details: contracts.details)
+            item.answer = answer
+            item.state = answer == nil ? .waiting : .review
+            context.insert(item)
+        }
+        ask("Boarding pass.pdf", ClaudeAnswer(verdicts: ["a signed contract": .unsure], details: [.sender: "Northwind", .documentDate: "2026-12-29"],
+                                              asked: contracts.details, isSureOfDetails: false, reason: "The name says boarding pass, but it mentions an agreement."))
+        ask("invoice_march.pdf", .unsure(of: ClaudeNeed(questions: ["a signed contract"], details: contracts.details)))
+        ask("scan_0042.pdf", nil)
+        ask("Agreement draft.pdf", nil)
+        model.claude.pretend(.limitReached)
         model.save()
         model.page = .folder(downloads.uid)
     }
@@ -61,7 +79,7 @@ enum SeedData {
     static func pages(_ model: AppModel) -> [(String, () -> Void)] {
         let folders = model.folders()
         guard let first = folders.first, let last = folders.last, let rule = first.rules.first else {
-            return [("no-folders", { model.page = .activity })]
+            return [("no-folders", { model.page = .activity }), ("review-empty", { model.page = .review })]
         }
         return [
             ("folder", { model.page = .folder(first.uid); model.selectedRule = rule.id }),
@@ -71,8 +89,26 @@ enum SeedData {
                 let all = try? model.container.mainContext.fetch(FetchDescriptor<ActivityEntry>(sortBy: [SortDescriptor(\.date, order: .reverse)]))
                 model.selectedEntry = all?.first?.uid
             }),
+            ("review", {
+                model.page = .review
+                model.selectedItem = model.claude.items(.review).first?.uid
+                model.itemDetails[.subject] = "Flight to Lisbon"
+            }),
+            ("review-open", { model.page = .review; model.selectedItem = model.claude.items(.review).last?.uid }),
+            ("review-waiting", { model.page = .review; model.selectedItem = model.claude.items(.waiting).first?.uid }),
             ("editor", { model.page = .folder(first.uid); model.editRule(rule, in: first) }),
             ("editor-new", { model.page = .folder(first.uid); model.newRule() }),
+            ("editor-claude", { model.page = .folder(first.uid); model.editRule(first.rules[3], in: first) }),
+            ("preview-claude", { model.page = .folder(first.uid); model.showPreview(of: first.rules[3], in: first.uid) }),
+            ("describe", { model.page = .folder(first.uid); model.describeRule() }),
+            ("editor-drafted", {
+                let drafted = Rule(name: "Receipts", conditions: [Condition(.kind, .equals, kind: .pdf), Condition(.contents, .contains, text: "receipt")],
+                                   actions: [Action(.rename, text: "{year}-{month}-{day} {name}"), Action(.move)])
+                let missing = "“Receipts”"
+                model.page = .folder(first.uid)
+                model.sheet = .editor(folder: first.uid, rule: drafted, isNew: true,
+                                      note: String(localized: "Usher cannot find the folder \(missing). Choose it below."))
+            }),
             ("preview", { model.page = .folder(first.uid); model.showPreview(of: rule, in: first.uid) }),
             ("preview-empty", { model.page = .folder(first.uid); model.showPreview(of: first.rules[2], in: first.uid) }),
             ("preview-empty-on", {

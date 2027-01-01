@@ -70,7 +70,7 @@ import Testing
         let text = rule("text", .init(.contents, .contains, text: "x"), .init(.trash)), rest = rule("rest", .init(.name, .contains, text: "a"), .init(.trash))
         var performer = Performer(isRehearsal: true)
         let outcome = Sorter.process(facts("a.pdf", contents: nil), rules: [text, rest], ran: [], now: .now, performer: &performer)
-        #expect(outcome.runs.isEmpty && outcome.undecided == "text")
+        #expect(outcome.runs.isEmpty && outcome.undecided?.ruleName == "text" && outcome.undecided?.reason == .unreadable)
     }
 
     @Test func previewTouchesNothingAndTellsTheTruth() async throws {

@@ -5,6 +5,7 @@ import UsherKit
 
 enum Page: Hashable {
     case activity
+    case review
     case folder(UUID)
 }
 
@@ -12,12 +13,14 @@ enum Page: Hashable {
 @Observable
 final class AppModel {
     enum Sheet: Identifiable {
-        case editor(folder: UUID, rule: Rule, isNew: Bool)
+        case describe(folder: UUID)
+        case editor(folder: UUID, rule: Rule, isNew: Bool, note: String? = nil)
         case preview(folder: UUID, rule: Rule)
 
         var id: String {
             switch self {
-            case .editor(_, let rule, _): "editor-\(rule.id)"
+            case .describe(let folder): "describe-\(folder)"
+            case .editor(_, let rule, _, _): "editor-\(rule.id)"
             case .preview(_, let rule): "preview-\(rule.id)"
             }
         }
@@ -25,9 +28,18 @@ final class AppModel {
 
     let container: ModelContainer
     let watcher: Watcher
-    var page: Page? = .activity { didSet { selectedRule = nil; syncMenus() } }
+    let claude: ClaudeDesk
+    var page: Page? = .activity { didSet { selectedRule = nil; selectedItem = nil; syncMenus() } }
     var selectedRule: UUID? { didSet { syncMenus() } }
     var selectedEntry: UUID? { didSet { syncMenus() } }
+    /// The file on the review page, and its details as the user has them now.
+    var selectedItem: UUID? {
+        didSet {
+            if selectedItem != oldValue { itemDetails = currentItem?.answer?.details ?? [:] }
+            syncMenus()
+        }
+    }
+    var itemDetails: [Detail: String] = [:] { didSet { syncMenus() } }
     var sheet: Sheet? { didSet { syncMenus() } }
     /// Shown once in an alert.
     var message: String?
@@ -40,7 +52,8 @@ final class AppModel {
 
     init(container: ModelContainer) {
         self.container = container
-        watcher = Watcher(container: container)
+        claude = ClaudeDesk(container: container)
+        watcher = Watcher(container: container, claude: claude)
         if let first = folders().first { page = .folder(first.uid) }
         syncMenus()
     }
@@ -93,6 +106,7 @@ final class AppModel {
     /// Stops watching. The files and the folder itself stay as they are.
     func removeFolder(_ folder: WatchedFolder) {
         if page == .folder(folder.uid) { page = .activity }
+        claude.forget(folderID: folder.uid)
         context.delete(folder)
         save()
     }
@@ -109,6 +123,24 @@ final class AppModel {
     func newRule() {
         guard let folder = currentFolder else { return }
         sheet = .editor(folder: folder.uid, rule: Rule(conditions: [Condition()], actions: [Action()]), isNew: true)
+    }
+
+    func describeRule() {
+        if let folder = currentFolder { sheet = .describe(folder: folder.uid) }
+    }
+
+    /// Lets Claude write a rule and opens it in the editor, as a new one that is off.
+    func draftRule(from sentence: String, in folderID: UUID) async throws(ClaudeTrouble) {
+        let known = folders().flatMap { folder in [folder.path] + folder.rules.flatMap(\.actions).map(\.folder) }.filter { !$0.isEmpty }
+        let draft = try await RuleDraft.ask(claude.command, for: sentence, folders: FolderFinder(known: known))
+        // The sheet may be gone by now.
+        guard !Task.isCancelled, case .describe(folderID)? = sheet else { return }
+        let missing = draft.unknownFolders.map { "“\($0)”" }.joined(separator: ", ")
+        sheet = nil
+        // Two sheets cannot trade places at once. Without `try`: closing the sheet cancels this task.
+        await Task { try? await Task.sleep(for: .milliseconds(400)) }.value
+        sheet = .editor(folder: folderID, rule: draft.rule, isNew: true,
+                        note: missing.isEmpty ? nil : String(localized: "Usher cannot find the folder \(missing). Choose it below."))
     }
 
     func editRule(_ rule: Rule, in folder: WatchedFolder) {
@@ -196,6 +228,48 @@ final class AppModel {
         save()
     }
 
+    // MARK: Review
+
+    var currentItem: ClaudeItem? {
+        guard page == .review, let id = selectedItem else { return nil }
+        let known = ClaudeItem.State.known.rawValue
+        return (try? context.fetch(FetchDescriptor<ClaudeItem>(predicate: #Predicate { $0.uid == id && $0.stateName != known })))?.first
+    }
+
+    /// The rule of that file. An empty one when it is gone.
+    var currentItemRule: Rule {
+        currentItem.flatMap { item in folder(item.folderID)?.rules.first { $0.id == item.ruleID } } ?? Rule()
+    }
+
+    /// Every detail the rule needs is there and can be used.
+    var canApprove: Bool {
+        guard currentItem != nil else { return false }
+        let rule = currentItemRule
+        return rule.usesClaude && rule.details.allSatisfy { $0.clean(itemDetails[$0] ?? "") != nil }
+    }
+
+    func proposal() async -> Outcome? {
+        guard let item = currentItem, let folder = folder(item.folderID) else { return nil }
+        return await watcher.proposal(currentItemRule, in: folder.plan, for: item.path, details: itemDetails)
+    }
+
+    func approveItem() {
+        guard canApprove, let item = currentItem, let folder = folder(item.folderID) else { return }
+        let rule = currentItemRule
+        // Gone in the meantime: a round clears it from the list.
+        guard let facts = FileFacts(at: URL(fileURLWithPath: item.path)) else { return watcher.check() }
+        claude.approve(item, rule: rule, details: itemDetails, about: facts, access: folder.claudeAccess)
+        watcher.apply(rule, in: folder.plan, to: [facts.id])
+        selectedItem = nil
+    }
+
+    func rejectItem() {
+        guard let item = currentItem else { return }
+        if let facts = FileFacts(at: URL(fileURLWithPath: item.path)) { watcher.leaveAlone([facts], rule: currentItemRule, folderID: item.folderID) }
+        claude.close(item)
+        selectedItem = nil
+    }
+
     // MARK: Activity
 
     func undo(_ entry: ActivityEntry) {
@@ -213,7 +287,8 @@ final class AppModel {
 
     func syncMenus() {
         MenuState.shared.update(hasFolder: currentFolder != nil && sheet == nil, hasRule: currentRule != nil && sheet == nil,
-                                canUndo: currentEntry?.canUndo == true && sheet == nil, isPaused: watcher.isPaused)
+                                canUndo: currentEntry?.canUndo == true && sheet == nil, isPaused: watcher.isPaused,
+                                hasItem: currentItem != nil && sheet == nil, canApprove: canApprove && sheet == nil)
     }
 
     func togglePause() {
@@ -230,8 +305,12 @@ final class MenuState: ObservableObject {
     @Published private(set) var hasRule = false
     @Published private(set) var canUndo = false
     @Published private(set) var isPaused = false
+    @Published private(set) var hasItem = false
+    @Published private(set) var canApprove = false
 
-    func update(hasFolder: Bool, hasRule: Bool, canUndo: Bool, isPaused: Bool) {
+    func update(hasFolder: Bool, hasRule: Bool, canUndo: Bool, isPaused: Bool, hasItem: Bool, canApprove: Bool) {
+        if self.hasItem != hasItem { self.hasItem = hasItem }
+        if self.canApprove != canApprove { self.canApprove = canApprove }
         if self.hasFolder != hasFolder { self.hasFolder = hasFolder }
         if self.hasRule != hasRule { self.hasRule = hasRule }
         if self.canUndo != canUndo { self.canUndo = canUndo }

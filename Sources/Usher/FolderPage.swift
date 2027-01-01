@@ -19,6 +19,16 @@ struct FolderPage: View {
                 Toggle("Watch this folder", isOn: saved(\.isActive))
                 Toggle("Include subfolders", isOn: saved(\.includesSubfolders))
                     .help("Also sorts files in the folders inside this one")
+                VStack(alignment: .leading, spacing: 2) {
+                    Picker("Claude may see", selection: saved(\.claudeAccess)) {
+                        ForEach(ClaudeAccess.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .fixedSize()
+                    Text(folder.claudeAccess.explanation)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .toggleStyle(.checkbox)
             .selectionDisabled()
@@ -50,13 +60,16 @@ struct FolderPage: View {
                     Text("A rule says which files it is for and where they go.")
                 } actions: {
                     Button("New Rule…") { model.newRule() }
+                    Button("Describe Rule…") { model.describeRule() }
                 }
             }
         }
         .navigationTitle(folder.name)
         .navigationSubtitle(folder.path.shortPath)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button("Describe Rule", systemImage: "sparkles") { model.describeRule() }
+                    .help("Let Claude write a rule from a sentence (Option-Command-N)")
                 Button("New Rule", systemImage: "plus") { model.newRule() }
                     .help("Add a rule to this folder (Command-N)")
             }
@@ -68,7 +81,7 @@ struct FolderPage: View {
         }
     }
 
-    private func saved(_ key: ReferenceWritableKeyPath<WatchedFolder, Bool>) -> Binding<Bool> {
+    private func saved<Value>(_ key: ReferenceWritableKeyPath<WatchedFolder, Value>) -> Binding<Value> {
         Binding(get: { folder[keyPath: key] }, set: { folder[keyPath: key] = $0; model.save() })
     }
 }

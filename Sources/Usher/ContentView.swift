@@ -18,16 +18,17 @@ struct ContentView: View {
                 .navigationSplitViewColumnWidth(min: 180, ideal: 212)
         } content: {
             Group {
-                if let current { FolderPage(folder: current).id(current.uid) } else { ActivityPage() }
+                if let current { FolderPage(folder: current).id(current.uid) } else if model.page == .review { ReviewPage() } else { ActivityPage() }
             }
             .navigationSplitViewColumnWidth(min: 300, ideal: 380)
         } detail: {
-            if let current { RuleDetail(folder: current) } else { ActivityDetail() }
+            if let current { RuleDetail(folder: current) } else if model.page == .review { ReviewDetail() } else { ActivityDetail() }
         }
         .isMainWindow()
         .sheet(item: $model.sheet) { sheet in
             switch sheet {
-            case .editor(let folder, let rule, let isNew): RuleEditor(folderID: folder, original: rule, isNew: isNew)
+            case .describe(let folder): DescribeSheet(folderID: folder)
+            case .editor(let folder, let rule, let isNew, let note): RuleEditor(folderID: folder, original: rule, isNew: isNew, note: note)
             case .preview(let folder, let rule): PreviewSheet(folderID: folder, rule: rule)
             }
         }
@@ -44,16 +45,22 @@ struct ContentView: View {
     }
 }
 
+private let reviewState = ClaudeItem.State.review.rawValue
+
 private struct Sidebar: View {
     @Environment(AppModel.self) private var model
     let folders: [WatchedFolder]
     @State private var removing: WatchedFolder?
+    @Query(filter: #Predicate<ClaudeItem> { $0.stateName == reviewState }) private var open: [ClaudeItem]
 
     var body: some View {
         @Bindable var model = model
         List(selection: $model.page) {
             Label("Activity", systemImage: "clock.arrow.circlepath")
                 .tag(Page.activity)
+            Label("To Review", systemImage: "questionmark.circle")
+                .badge(open.count)
+                .tag(Page.review)
             Section("Folders") {
                 ForEach(folders) { folder in
                     Label(folder.name, systemImage: "folder")
