@@ -83,6 +83,19 @@ extension SelfTest {
         model.togglePause()
         check("after resuming it is sorted", await wait { bench.has("out/paused.txt") })
 
+        // Started with `open`, the app has only its own rights here, also to the Trash.
+        bench.folder.rules = [Rule(name: "Trash", isOn: true, conditions: [Condition(.fileExtension, .equals, text: "old")], actions: [Action(.trash)])]
+            + bench.folder.rules
+        model.save()
+        bench.write("usher-selftest.old")
+        check("a rule can trash a file", await wait { !bench.has("in/usher-selftest.old") })
+        try? await Task.sleep(for: .seconds(1))
+        if let entry = entries(model).first(where: { $0.fileName == "usher-selftest.old" }) {
+            model.undo(entry)
+            check("undo takes it out of the Trash again", await wait(5) { bench.has("in/usher-selftest.old") }, model.message ?? "")
+            model.message = nil
+        }
+
         MainWindow.find()?.performClose(nil)
         bench.write("closed.txt")
         check("with the window closed a new file is sorted", await wait { bench.has("out/closed.txt") })

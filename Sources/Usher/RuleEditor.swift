@@ -72,7 +72,7 @@ struct RuleEditor: View {
             }
             .padding(Space.margin)
         }
-        .frame(width: 640)
+        .frame(width: 680)
         .noInitialFocus()
     }
 
@@ -110,11 +110,11 @@ private struct ConditionRow: View {
             Picker("Field", selection: $condition.field) {
                 ForEach(Condition.Field.allCases, id: \.self) { Text($0.title).tag($0) }
             }
-            .frame(width: 148)
+            .frame(width: 160, alignment: .leading)
             Picker("Comparison", selection: $condition.comparison) {
                 ForEach(condition.field.comparisons, id: \.self) { Text($0.title).tag($0) }
             }
-            .frame(width: 148)
+            .frame(width: 160, alignment: .leading)
             value
                 .frame(maxWidth: .infinity, alignment: .leading)
             RemoveButton(label: "Remove Condition", action: remove)
@@ -151,7 +151,7 @@ private struct ActionRow: View {
             Picker("Action", selection: $action.kind) {
                 ForEach(Action.Kind.allCases, id: \.self) { Text($0.title).tag($0) }
             }
-            .frame(width: 148)
+            .frame(width: 160, alignment: .leading)
             value
                 .frame(maxWidth: .infinity, alignment: .leading)
             RemoveButton(label: "Remove Action", action: remove)

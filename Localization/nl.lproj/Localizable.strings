@@ -161,6 +161,7 @@
 "Leave Rule Off" = "Laat regel uit";
 "Only New Files" = "Alleen nieuwe bestanden";
 "Turns the rule on for files that arrive from now on" = "Zet de regel aan voor bestanden die vanaf nu binnenkomen";
+"Apply" = "Pas toe";
 "Turn On and Apply" = "Zet aan en pas toe";
 "Turns the rule on and applies it to the checked files" = "Zet de regel aan en past hem toe op de aangevinkte bestanden";
 "Cannot Read the Folder" = "Kan de map niet lezen";

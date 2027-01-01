@@ -60,7 +60,9 @@ enum SeedData {
     /// Every page and sheet, by the name its snapshot gets.
     static func pages(_ model: AppModel) -> [(String, () -> Void)] {
         let folders = model.folders()
-        guard let first = folders.first, let last = folders.last, let rule = first.rules.first else { return [] }
+        guard let first = folders.first, let last = folders.last, let rule = first.rules.first else {
+            return [("no-folders", { model.page = .activity })]
+        }
         return [
             ("folder", { model.page = .folder(first.uid); model.selectedRule = rule.id }),
             ("folder-empty", { model.page = .folder(last.uid) }),

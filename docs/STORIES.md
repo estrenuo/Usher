@@ -8,7 +8,7 @@
 
 | Milestone | done | doing | todo |
 |---|---|---|---|
-| M1 Local rules | 0 | 0 | 10 |
+| M1 Local rules | 10 | 0 | 0 |
 | M2 Claude | 0 | 0 | 8 |
 | M3 More reach | 0 | 0 | 6 |
 
@@ -22,8 +22,8 @@ Acceptance:
 - [self] Adding the same folder twice keeps one.
 - [snap] With no folders, the window offers Add Folder.
 UX: Adding a folder changes nothing in it. Rules do, and only once turned on.
-Status: todo
-Source: BRIEF Shape
+Status: done
+Source: BRIEF Shape; AppModel.addFolder; SelfTest checkFolders
 
 ### S-002 Describe which files a rule is for
 As the user, I combine conditions on name, extension, kind, size, age, tags, source and text.
@@ -32,8 +32,8 @@ Acceptance:
 - [unit] All and Any work; a rule without conditions matches nothing.
 - [unit] When the text of a file cannot be read, later rules do not get the file either.
 UX: One row per condition: field, comparison, value.
-Status: todo
-Source: BRIEF Main jobs 1
+Status: done
+Source: BRIEF Main jobs 1; UsherKit/Rule.swift; RuleTests
 
 ### S-003 Say what happens to a matching file
 As the user, I let a rule move, copy, rename, tag or trash a file.
@@ -44,8 +44,8 @@ Acceptance:
 - [unit] A missing destination folder is an error, not a new folder.
 - [unit] Trashing goes to the Trash, never straight to deletion.
 UX: Actions run from top to bottom. Nothing can follow Move to Trash.
-Status: todo
-Source: BRIEF Main jobs 1
+Status: done
+Source: BRIEF Main jobs 1; UsherKit/Performer.swift, Pattern.swift; PerformerTests, RuleTests.patterns
 
 ### S-004 See what a rule would do before it does it
 As the user, I get a list of files with their new name and place before a rule is turned on.
@@ -57,8 +57,8 @@ Acceptance:
 - [self] "Only New Files" leaves every existing file alone.
 - [self] A file I uncheck is left alone afterwards too.
 UX: Turning on a rule, or saving one that is on, always passes through this list.
-Status: todo
-Source: interview
+Status: done
+Source: interview; PreviewSheet, Sorter.preview; SorterTests, SelfTest checkPreview
 
 ### S-005 Let Usher sort new files by itself
 As the user, I drop a file in a watched folder and it is sorted within seconds.
@@ -68,8 +68,8 @@ Acceptance:
 - [unit] A file that is still growing, or a browser's partial download, is left until it is complete.
 - [unit] A rule handles the same file once, so a rename rule cannot repeat itself.
 - [manual] Works for Downloads after macOS asked for access. (not yet checked)
-Status: todo
-Source: BRIEF Main jobs 1
+Status: done
+Source: BRIEF Main jobs 1; Watcher, Sorter.sort; SorterTests, SelfTest checkSorting
 
 ### S-006 Put rules in order
 As the user, I drag rules; the first match wins unless it says to keep matching.
@@ -78,8 +78,8 @@ Acceptance:
 - [unit] The first matching rule wins.
 - [unit] With keep matching on, later rules run on the result.
 - [manual] Dragging a rule changes the order. (not yet checked)
-Status: todo
-Source: interview
+Status: done
+Source: interview; Sorter.process; SorterTests
 
 ### S-007 Look back and undo
 As the user, I see every change and put a file back.
@@ -88,8 +88,8 @@ Acceptance:
 - [unit] Undo restores place, name and tags, and takes back a file from the Trash.
 - [unit] Undo refuses when the file has been moved or replaced since.
 - [self] An undone file is not sorted again by the same rule.
-Status: todo
-Source: BRIEF Design plan
+Status: done
+Source: BRIEF Design plan; Undo, ActivityPage; PerformerTests, SelfTest checkSorting
 
 ### S-008 Check and pause from the menu bar
 As the user, I see the state, the latest files, and pause or resume.
@@ -97,16 +97,16 @@ Acceptance:
 - [self] Paused, a new file stays put; after resuming it is sorted.
 - [self] Closing the window keeps the watching going.
 - [manual] The menu shows the state and recent files. (not yet checked)
-Status: todo
-Source: interview
+Status: done
+Source: interview; StatusMenu, MainWindow; SelfTest checkSorting, checkWindow
 
 ### S-009 Start at login
 As the user, I turn on a setting and Usher starts with my Mac.
 Screens: settings-general
 Acceptance:
 - [manual] After logging in, Usher runs without opening its window. (not yet checked)
-Status: todo
-Source: interview
+Status: done
+Source: interview; GeneralSettings, AppDelegate
 
 ### S-010 Use Usher in Dutch or English
 As the user, I see the language of my Mac.
@@ -114,8 +114,9 @@ Screens: every page, run with `-AppleLanguages '(nl)'`
 Acceptance:
 - [self] Every name of a field, comparison and action has a Dutch text.
 - [snap] No English text on the Dutch pages.
-Status: todo
-Source: interview
+- [manual] The menu bar menu and the system dialogs are in Dutch too. (not yet checked)
+Status: done
+Source: interview; Localization, tools/check-strings.py; SelfTest checkWords
 
 ## M2 Claude
 Done when a scanned invoice is named and filed by a rule written in one sentence.
@@ -226,6 +227,7 @@ Status: todo
 Source: BRIEF Data
 
 ## Later
+- Rules for whole folders; M1 handles files only
 - Ready-made, notarized downloads
 - Sorting photos, video and audio by metadata
 

@@ -102,8 +102,24 @@ struct RuleDetail: View {
     @Environment(AppModel.self) private var model
     let folder: WatchedFolder
 
+    private var rule: Rule? { folder.rules.first { $0.id == model.selectedRule } }
+
     var body: some View {
-        if let rule = folder.rules.first(where: { $0.id == model.selectedRule }) {
+        // Always there: without an item over this column, the one of the middle column slides into it.
+        content.toolbar {
+            ToolbarItemGroup {
+                Button("Preview", systemImage: "eye") { if let rule { model.showPreview(of: rule, in: folder.uid) } }
+                    .disabled(rule == nil)
+                    .help("See what this rule would do now (Option-Command-P)")
+                Button("Edit", systemImage: "slider.horizontal.3") { if let rule { model.editRule(rule, in: folder) } }
+                    .disabled(rule == nil)
+                    .help("Change this rule (Command-E)")
+            }
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        if let rule {
             Form {
                 Section {
                     LabeledContent("Status", value: status(of: rule))
@@ -122,14 +138,6 @@ struct RuleDetail: View {
                 }
             }
             .formStyle(.grouped)
-            .toolbar {
-                ToolbarItemGroup {
-                    Button("Preview", systemImage: "eye") { model.showPreview(of: rule, in: folder.uid) }
-                        .help("See what this rule would do now (Option-Command-P)")
-                    Button("Edit", systemImage: "slider.horizontal.3") { model.editRule(rule, in: folder) }
-                        .help("Change this rule (Command-E)")
-                }
-            }
         } else {
             ContentUnavailableView("No Rule Selected", systemImage: "sidebar.right", description: Text("Select a rule to see what it does."))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)

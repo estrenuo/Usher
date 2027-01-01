@@ -28,13 +28,13 @@ struct PreviewSheet: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             Divider()
             HStack(spacing: Space.sm) {
-                if outcomes != nil { Text("\(chosen.count) of \(outcomes?.count ?? 0) files").foregroundStyle(.secondary) }
+                if let outcomes, !outcomes.isEmpty { Text("\(chosen.count) of \(outcomes.count) files").foregroundStyle(.secondary) }
                 Spacer()
                 Button(rule.isOn ? "Close" : "Leave Rule Off", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                 Button("Only New Files") { finish(.onlyNewFiles) }
                     .help("Turns the rule on for files that arrive from now on")
-                Button("Turn On and Apply") {
+                Button(rule.isOn ? "Apply" : "Turn On and Apply") {
                     let skipped = (outcomes ?? []).filter { unchecked.contains($0.id) }.map(\.original)
                     finish(.allFiles(chosen: Set(chosen.map(\.id)), leaveAlone: skipped))
                 }
@@ -104,7 +104,22 @@ private struct PreviewRow: View {
     }
 
     private var steps: String {
-        let all = outcome.runs.flatMap(\.steps).map(\.sentence)
+        // Where the file ends up, not every stop on the way.
+        let from = outcome.original.url, to = outcome.final.url
+        var all: [String] = []
+        if from.deletingLastPathComponent().path != to.deletingLastPathComponent().path {
+            all.append(String(localized: "Move to \(to.path.shortPath)"))
+        } else if from.path != to.path {
+            all.append(String(localized: "Rename to “\(to.lastPathComponent)”"))
+        }
+        for step in outcome.runs.flatMap(\.steps) {
+            switch step {
+            case .tagged(let added, _): all.append(String(localized: "Add tags: \(added.joined(separator: ", "))"))
+            case .copied(let copy, _, _): all.append(String(localized: "Copy to \(copy.shortPath)"))
+            case .trashed: all.append(Action.Kind.trash.title)
+            case .moved: break
+            }
+        }
         return all.isEmpty ? String(localized: "Nothing to change") : all.joined(separator: ", ")
     }
 }

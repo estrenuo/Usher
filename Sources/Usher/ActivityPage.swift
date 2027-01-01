@@ -69,8 +69,23 @@ struct ActivityDetail: View {
     @Environment(AppModel.self) private var model
     @Query private var entries: [ActivityEntry]
 
+    private var entry: ActivityEntry? { entries.first { $0.uid == model.selectedEntry } }
+
     var body: some View {
-        if let entry = entries.first(where: { $0.uid == model.selectedEntry }) {
+        content.toolbar {
+            ToolbarItemGroup {
+                Button("Show in Finder", systemImage: "folder") { if let entry { AppModel.reveal(entry.toPath) } }
+                    .disabled(entry == nil)
+                    .help("Show the file in Finder")
+                Button("Undo", systemImage: "arrow.uturn.backward") { if let entry { model.undo(entry) } }
+                    .disabled(entry?.canUndo != true)
+                    .help("Put this file back the way it was (Option-Command-Z)")
+            }
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        if let entry {
             Form {
                 Section {
                     LabeledContent("File", value: entry.fileName)
@@ -89,15 +104,6 @@ struct ActivityDetail: View {
                 }
             }
             .formStyle(.grouped)
-            .toolbar {
-                ToolbarItemGroup {
-                    Button("Show in Finder", systemImage: "folder") { AppModel.reveal(entry.toPath) }
-                        .help("Show the file in Finder")
-                    Button("Undo", systemImage: "arrow.uturn.backward") { model.undo(entry) }
-                        .disabled(!entry.canUndo)
-                        .help("Put this file back the way it was (Option-Command-Z)")
-                }
-            }
         } else {
             ContentUnavailableView("No File Selected", systemImage: "sidebar.right", description: Text("Select a file to see what happened to it."))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
