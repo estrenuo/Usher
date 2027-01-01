@@ -325,7 +325,7 @@
 "%lld files wait for Claude" = "%lld bestanden wachten op Claude";
 "Files a day, at most" = "Hoogstens per dag";
 "Looked at today" = "Vandaag bekeken";
-"Files over the maximum stay where they are and wait until the next day. So do files that come in when your plan has no room left or Claude cannot be reached." = "Bestanden boven het maximum blijven staan en wachten tot de volgende dag. Is de limiet van je abonnement bereikt of is Claude onbereikbaar, dan wachten nieuwe bestanden ook.";
+"Files over the maximum stay where they are and wait until the next day. When your plan has no room left or Claude cannot be reached, files wait until it works again." = "Bestanden boven het maximum blijven staan en wachten tot de volgende dag. Is de limiet van je abonnement bereikt of is Claude onbereikbaar, dan wachten bestanden tot het weer kan.";
 
 /* The same in both languages */
 "Usher" = "Usher";

@@ -59,7 +59,7 @@ struct ClaudeSettings: View {
             }
             LabeledContent("Looked at today", value: claude.gate.used(), format: .number)
         } footer: {
-            Text("Files over the maximum stay where they are and wait until the next day. So do files that come in when your plan has no room left or Claude cannot be reached.")
+            Text("Files over the maximum stay where they are and wait until the next day. When your plan has no room left or Claude cannot be reached, files wait until it works again.")
                 .foregroundStyle(.secondary)
         }
     }

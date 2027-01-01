@@ -26,6 +26,14 @@ Keep these true:
 - **A rule that may not act still claims the file.** When a higher rule matches
   but is not for older files, or cannot be decided (text not readable), lower
   rules do not get the file.
+- **Claude judges, it never acts.** `Rule.decide` says what a rule still needs
+  to know; `ClaudeDesk` asks it one file at a time and keeps the answer; the next
+  round acts on it. Claude gets no tools and returns only the fields of
+  `ClaudeRequest.form`. Text from a file goes into `input`, never `instructions`.
+- **Waiting is not failing.** A file that waits for Claude or the user stays put,
+  and no lower rule gets it. `ClaudeGate` decides when Claude may be asked.
+- **No login, no key.** `ClaudeCommand.environment` passes on only what it lists.
+  Tests use a fake command (`FakeClaude`); a /tmp store never gets the real one.
 - **One queue.** Rounds, applying a preview and undo all go through
   `Watcher.enqueue`, so the history is never out of date.
 

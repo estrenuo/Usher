@@ -17,7 +17,8 @@ words, dry run, undo).
 - WatchedFolder: path, subfolders on or off, active or not, what Claude may see, rules
 - Rule: name, on or off, all or any, conditions, actions, keep matching, active since
 - ActivityEntry: file, rule, steps taken, outcome, undone or not
-- ReviewItem (M2): file, Claude's proposal, reason, confidence
+- ClaudeItem: file, rule, what the rule wants to know, Claude's answer and
+  reason; waiting for Claude, waiting for the user, or known
 
 ## Shape
 Sidebar window plus a menu bar icon, macOS 26 or later. Closing the window
@@ -49,9 +50,11 @@ Native, system accent color, Apple's controls. Interface in English and Dutch.
 
 ## Design plan
 - **Archetype**: sidebar window plus menu bar menu.
-- **Pages**: Activity, and one page per watched folder (rules, then the rule).
-- **Commands**: New Rule (Cmd-N), Add Folder (Shift-Cmd-N), Edit Rule (Cmd-E),
-  Check Now (Cmd-R), Pause (Shift-Cmd-P).
+- **Pages**: Activity, To Review (for the user, then the queue for Claude), and
+  one page per watched folder (rules, then the rule).
+- **Commands**: New Rule (Cmd-N), Describe Rule (Opt-Cmd-N), Add Folder
+  (Shift-Cmd-N), Edit Rule (Cmd-E), Approve (Cmd-Return), Check Now (Cmd-R),
+  Pause (Shift-Cmd-P).
 - **Empty states**: no folders, no rules, no activity; each offers the first step.
 - **Feeling**: calm and accountable. Nothing happens that you cannot see and undo.
 

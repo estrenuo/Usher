@@ -9,7 +9,7 @@
 | Milestone | done | doing | todo |
 |---|---|---|---|
 | M1 Local rules | 10 | 0 | 0 |
-| M2 Claude | 0 | 6 | 2 |
+| M2 Claude | 8 | 0 | 0 |
 | M3 More reach | 0 | 0 | 6 |
 
 ## M1 Local rules
@@ -130,8 +130,8 @@ Acceptance:
 - [unit] No API key or other Claude setting from the environment reaches the command.
 - [snap] Settings > Claude shows the state and what to do about it.
 Screens: settings-claude
-Status: doing
-Source: BRIEF Claude; built, not merged: UsherKit/ClaudeCommand.swift, ClaudeSettings; ClaudeCommandTests
+Status: done
+Source: BRIEF Claude; UsherKit/ClaudeCommand.swift, ClaudeSettings; ClaudeCommandTests
 
 ### S-021 Choose per folder what Claude may see
 As the user, I pick nothing, name and metadata, or contents too.
@@ -140,8 +140,8 @@ Acceptance:
 - [unit] Of a download address only the site is sent.
 - [self] A new folder shows name and details only, and the choice is kept per folder.
 Screens: folder
-Status: doing
-Source: interview; built, not merged: UsherKit/ClaudeJudge.swift, FolderPage; ClaudeJudgeTests, SelfTest checkFolders
+Status: done
+Source: interview; UsherKit/ClaudeJudge.swift, FolderPage; ClaudeJudgeTests, SelfTest checkFolders
 
 ### S-022 Write a rule in plain words
 As the user, I type a sentence and get a rule I can read and change.
@@ -152,8 +152,8 @@ Acceptance:
 - [unit] Claude gets the sentence and nothing about my files or folders.
 Screens: describe, editor-drafted
 UX: The sentence opens the normal rule editor, filled in. One more sheet, no second kind of rule.
-Status: doing
-Source: BRIEF Claude; built, not merged: UsherKit/RuleDraft.swift, DescribeSheet; RuleDraftTests, SelfTest checkDescribe
+Status: done
+Source: BRIEF Claude; UsherKit/RuleDraft.swift, DescribeSheet; RuleDraftTests, SelfTest checkDescribe
 
 ### S-023 Let a rule ask Claude a question about a file
 As the user, I add the condition "Claude says yes to ...".
@@ -164,8 +164,8 @@ Acceptance:
 - [self] The preview asks Claude only when I press the button, and the real run uses the same answers without asking again.
 Screens: editor-claude, preview-claude
 UX: One condition row: Claude, says yes to, and the question.
-Status: doing
-Source: BRIEF Claude; built, not merged: UsherKit/Decision.swift, ClaudeJudge.swift, ClaudeDesk, PreviewSheet; DecisionTests, ClaudeJudgeTests, SelfTest checkClaude
+Status: done
+Source: BRIEF Claude; UsherKit/Decision.swift, ClaudeJudge.swift, ClaudeDesk, PreviewSheet; DecisionTests, ClaudeJudgeTests, SelfTest checkClaude
 
 ### S-024 Use details Claude finds in names and folders
 As the user, I use {sender}, {document date} and {subject} in a pattern.
@@ -173,8 +173,8 @@ Acceptance:
 - [unit] Details are cleaned and cannot leave the destination folder.
 - [unit] A detail that is missing or guessed leaves the file where it is, for me to decide.
 Screens: editor-claude
-Status: doing
-Source: BRIEF Main jobs 2; built, not merged: UsherKit/Pattern.swift, Decision.swift; DecisionTests, ClaudeJudgeTests
+Status: done
+Source: BRIEF Main jobs 2; UsherKit/Pattern.swift, Decision.swift; DecisionTests, ClaudeJudgeTests
 
 ### S-025 Decide on unsure files myself
 As the user, I approve, change or reject Claude's proposals in a list.
@@ -185,8 +185,8 @@ Acceptance:
 - [snap] With nothing to review the page says so.
 Screens: review, review-open, review-empty
 UX: A page next to Activity with a count in the sidebar. Approving takes the same path as a preview.
-Status: doing
-Source: interview; built, not merged: ReviewPage, AppModel.approveItem, Sorter.proposal; SelfTest checkReview
+Status: done
+Source: interview; ReviewPage, AppModel.approveItem, Sorter.proposal; SelfTest checkReview
 
 ### S-026 Keep my plan free for other work
 As the user, I set a daily maximum; files over it wait.
@@ -197,8 +197,8 @@ Acceptance:
 - [self] I can decide on a waiting file without Claude.
 Screens: review-waiting, settings-claude
 UX: The queue is a second part of the To Review page, with the reason it waits. The maximum is in Settings > Claude.
-Status: doing
-Source: interview; built, not merged: UsherKit/ClaudeGate.swift, ClaudeDesk, ReviewPage, ClaudeSettings; ClaudeGateTests, SelfTest checkQueue
+Status: done
+Source: interview; UsherKit/ClaudeGate.swift, ClaudeDesk, ReviewPage, ClaudeSettings; ClaudeGateTests, SelfTest checkQueue
 
 ### S-027 Read scans and screenshots
 As the user, I use text in images, read on my Mac.
@@ -207,8 +207,8 @@ Acceptance:
 - [unit] A photo on its side is turned first, and of a long scan only the first five pages are read.
 - [self] The condition "Text inside" finds a screenshot in the preview and in the real run.
 UX: No new condition: "Text inside" now works for pictures and scans too.
-Status: doing
-Source: BRIEF Main jobs 2, 3; built, not merged: UsherKit/FileText.swift; FileTextTests, SelfTest checkScans
+Status: done
+Source: BRIEF Main jobs 2, 3; UsherKit/FileText.swift; FileTextTests, SelfTest checkScans
 
 ## M3 More reach
 Done when every action chosen in the interview works.
