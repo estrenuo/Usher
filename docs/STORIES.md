@@ -1,0 +1,234 @@
+# Stories: Usher
+
+**How to read this file.** Sources: [BRIEF.md](BRIEF.md). Checks: `[unit]` is
+`swift test`, `[self]` is `tools/selftest.sh`, `[snap]` is `tools/snap.sh`,
+`[manual]` a person must try it. `Screens:` names snapshot pages. Status follows
+`main`: `todo` nothing built, `doing` partly built or on a branch, `done` on
+`main`, `dropped` will not be built.
+
+| Milestone | done | doing | todo |
+|---|---|---|---|
+| M1 Local rules | 0 | 0 | 10 |
+| M2 Claude | 0 | 0 | 8 |
+| M3 More reach | 0 | 0 | 6 |
+
+## M1 Local rules
+Done when Usher can keep a Downloads folder tidy for a day without Claude.
+
+### S-001 Add a folder to watch
+As the user, I pick a folder and it appears in the sidebar.
+Screens: folder
+Acceptance:
+- [self] Adding the same folder twice keeps one.
+- [snap] With no folders, the window offers Add Folder.
+UX: Adding a folder changes nothing in it. Rules do, and only once turned on.
+Status: todo
+Source: BRIEF Shape
+
+### S-002 Describe which files a rule is for
+As the user, I combine conditions on name, extension, kind, size, age, tags, source and text.
+Screens: editor
+Acceptance:
+- [unit] All and Any work; a rule without conditions matches nothing.
+- [unit] When the text of a file cannot be read, later rules do not get the file either.
+UX: One row per condition: field, comparison, value.
+Status: todo
+Source: BRIEF Main jobs 1
+
+### S-003 Say what happens to a matching file
+As the user, I let a rule move, copy, rename, tag or trash a file.
+Screens: editor
+Acceptance:
+- [unit] An existing file is never overwritten; the new one gets a number.
+- [unit] Name patterns fill in {name}, {year}, {month}, {day} and {ext}, and cannot leave the destination folder.
+- [unit] A missing destination folder is an error, not a new folder.
+- [unit] Trashing goes to the Trash, never straight to deletion.
+UX: Actions run from top to bottom. Nothing can follow Move to Trash.
+Status: todo
+Source: BRIEF Main jobs 1
+
+### S-004 See what a rule would do before it does it
+As the user, I get a list of files with their new name and place before a rule is turned on.
+Screens: preview
+Depends: S-002, S-003
+Acceptance:
+- [self] The preview changes no file.
+- [self] The preview and the real run give the same result.
+- [self] "Only New Files" leaves every existing file alone.
+- [self] A file I uncheck is left alone afterwards too.
+UX: Turning on a rule, or saving one that is on, always passes through this list.
+Status: todo
+Source: interview
+
+### S-005 Let Usher sort new files by itself
+As the user, I drop a file in a watched folder and it is sorted within seconds.
+Depends: S-003
+Acceptance:
+- [self] A new file is sorted without any click.
+- [unit] A file that is still growing, or a browser's partial download, is left until it is complete.
+- [unit] A rule handles the same file once, so a rename rule cannot repeat itself.
+- [manual] Works for Downloads after macOS asked for access. (not yet checked)
+Status: todo
+Source: BRIEF Main jobs 1
+
+### S-006 Put rules in order
+As the user, I drag rules; the first match wins unless it says to keep matching.
+Screens: folder
+Acceptance:
+- [unit] The first matching rule wins.
+- [unit] With keep matching on, later rules run on the result.
+- [manual] Dragging a rule changes the order. (not yet checked)
+Status: todo
+Source: interview
+
+### S-007 Look back and undo
+As the user, I see every change and put a file back.
+Screens: activity
+Acceptance:
+- [unit] Undo restores place, name and tags, and takes back a file from the Trash.
+- [unit] Undo refuses when the file has been moved or replaced since.
+- [self] An undone file is not sorted again by the same rule.
+Status: todo
+Source: BRIEF Design plan
+
+### S-008 Check and pause from the menu bar
+As the user, I see the state, the latest files, and pause or resume.
+Acceptance:
+- [self] Paused, a new file stays put; after resuming it is sorted.
+- [self] Closing the window keeps the watching going.
+- [manual] The menu shows the state and recent files. (not yet checked)
+Status: todo
+Source: interview
+
+### S-009 Start at login
+As the user, I turn on a setting and Usher starts with my Mac.
+Screens: settings-general
+Acceptance:
+- [manual] After logging in, Usher runs without opening its window. (not yet checked)
+Status: todo
+Source: interview
+
+### S-010 Use Usher in Dutch or English
+As the user, I see the language of my Mac.
+Screens: every page, run with `-AppleLanguages '(nl)'`
+Acceptance:
+- [self] Every name of a field, comparison and action has a Dutch text.
+- [snap] No English text on the Dutch pages.
+Status: todo
+Source: interview
+
+## M2 Claude
+Done when a scanned invoice is named and filed by a rule written in one sentence.
+
+### S-020 See whether Claude is ready
+As the user, I see if the `claude` command is installed and signed in, and what to do if not.
+Acceptance:
+- [unit] Missing, signed out and ready are told apart.
+Status: todo
+Source: BRIEF Claude
+
+### S-021 Choose per folder what Claude may see
+As the user, I pick nothing, name and metadata, or contents too.
+Acceptance:
+- [unit] The request holds no file text unless the folder allows contents.
+Status: todo
+Source: interview
+
+### S-022 Write a rule in plain words
+As the user, I type a sentence and get a rule I can read and change.
+Acceptance:
+- [unit] An answer with unknown fields or actions is refused.
+- [self] A drafted rule is off until I turn it on through the preview.
+Status: todo
+Source: BRIEF Claude
+
+### S-023 Let a rule ask Claude a question about a file
+As the user, I add the condition "Claude says yes to ...".
+Acceptance:
+- [unit] Claude is asked only when all local conditions pass.
+- [unit] Text in a file that gives orders changes nothing but the answer fields.
+Status: todo
+Source: BRIEF Claude
+
+### S-024 Use details Claude finds in names and folders
+As the user, I use {sender}, {document date} and {subject} in a pattern.
+Acceptance:
+- [unit] Details are cleaned and cannot leave the destination folder.
+Status: todo
+Source: BRIEF Main jobs 2
+
+### S-025 Decide on unsure files myself
+As the user, I approve, change or reject Claude's proposals in a list.
+Acceptance:
+- [self] An unsure answer moves nothing until I approve.
+Status: todo
+Source: interview
+
+### S-026 Keep my plan free for other work
+As the user, I set a daily maximum; files over it wait.
+Acceptance:
+- [unit] A file over the maximum waits and is asked again the next day.
+- [unit] Out of quota and offline both put the file in the queue.
+Status: todo
+Source: interview
+
+### S-027 Read scans and screenshots
+As the user, I use text in images, read on my Mac.
+Acceptance:
+- [unit] Text in a PNG and in a scanned PDF is found.
+Status: todo
+Source: BRIEF Main jobs 2, 3
+
+## M3 More reach
+Done when every action chosen in the interview works.
+
+### S-030 Run a shortcut or shell script on a file
+As the user, I hand a file to a shortcut or script.
+Acceptance:
+- [unit] The path is passed as an argument, never pasted into a command line.
+- [unit] When Claude took part in the match, it waits for approval.
+Status: todo
+Source: interview
+
+### S-031 Pack and unpack archives
+As the user, I let a rule zip or unzip a file.
+Acceptance:
+- [unit] An archive entry cannot write outside its own folder.
+Status: todo
+Source: interview
+
+### S-032 Add a Finder comment
+As the user, I let a rule write a comment.
+Acceptance:
+- [unit] Undo restores the earlier comment.
+Status: todo
+Source: interview
+
+### S-033 Get a notification when something needs me
+As the user, I hear about files to review and about failures.
+Acceptance:
+- [self] Ten files give one notification.
+Status: todo
+Source: BRIEF System hooks
+
+### S-034 Find duplicates
+As the user, I use "is a duplicate" as a condition.
+Acceptance:
+- [unit] Only files with the same contents count, not the same name.
+Status: todo
+Source: BRIEF Main jobs 1
+
+### S-035 Export and import rules
+As the user, I save rules to a file and open them elsewhere.
+Acceptance:
+- [unit] Imported rules are off.
+Status: todo
+Source: BRIEF Data
+
+## Later
+- Ready-made, notarized downloads
+- Sorting photos, video and audio by metadata
+
+## Dropped
+- Syncing rules between Macs: one user, one Mac.
+- A local language model as a fallback: an extra dependency; files wait instead.
