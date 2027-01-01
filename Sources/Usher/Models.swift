@@ -2,60 +2,79 @@ import Foundation
 import SwiftData
 import UsherKit
 
+/// A folder Usher keeps an eye on, with its rules in order.
 @Model
-final class Item {
-    var title: String
-    var notes: String = ""
-    var isStarred: Bool = false
-    var createdAt: Date = Date.now
-    /// A stable id for links, sync, and the agent CLI.
-    var uuid: UUID = UUID()
+final class WatchedFolder {
+    var uid: UUID = UUID()
+    var path: String = ""
+    var includesSubfolders: Bool = false
+    var isActive: Bool = true
+    var order: Int = 0
+    /// The rules as JSON: they are always read and written together, in order.
+    var rulesData: Data = Data()
 
-    init(title: String) {
-        self.title = title
+    init(path: String, order: Int) {
+        self.path = path
+        self.order = order
     }
+
+    var url: URL { URL(fileURLWithPath: path, isDirectory: true) }
+    var name: String { FileManager.default.displayName(atPath: path) }
+
+    var rules: [Rule] {
+        get { (try? JSONDecoder().decode([Rule].self, from: rulesData)) ?? [] }
+        set { if let data = try? JSONEncoder().encode(newValue) { rulesData = data } }
+    }
+
+    var plan: FolderPlan { FolderPlan(id: uid, url: url, includesSubfolders: includesSubfolders, rules: rules) }
 }
 
-/// The sidebar pages. Snapshot mode walks through every case.
-enum SidebarItem: String, CaseIterable, Identifiable {
-    case all, starred
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .all: "All Items"
-        case .starred: "Starred"
-        }
+/// One rule applied to one file.
+@Model
+final class ActivityEntry {
+    enum Status: String {
+        case done, failed, undone
+        /// The user unchecked this file in a preview. Kept so the rule skips it, not shown.
+        case leftAlone
     }
 
-    var symbol: String {
-        switch self {
-        case .all: "tray"
-        case .starred: "star"
-        }
-    }
-}
+    var uid: UUID = UUID()
+    var date: Date = Date.now
+    var folderID: UUID = UUID()
+    var ruleID: UUID = UUID()
+    var ruleName: String = ""
+    var fileID: String = ""
+    var fromPath: String = ""
+    var toPath: String = ""
+    var statusName: String = Status.done.rawValue
+    var stepsData: Data = Data()
+    var problemData: Data?
 
-/// App-wide state that menus, toolbars, and views share.
-@Observable
-final class AppModel {
-    let container: ModelContainer
-    var sidebar: SidebarItem? = .all
-    var selection: PersistentIdentifier?
-    /// Settings reopens on the last tab. Test and snapshot runs leave it alone.
-    var settingsTab: SettingsTab = SettingsTab(rawValue: UserDefaults.standard.string(forKey: "settings.tab") ?? "") ?? .general {
-        didSet { if !Store.isOverridden { UserDefaults.standard.set(settingsTab.rawValue, forKey: "settings.tab") } }
+    init(folderID: UUID, ruleID: UUID, ruleName: String, fileID: String, from: String, to: String, status: Status) {
+        self.folderID = folderID
+        self.ruleID = ruleID
+        self.ruleName = ruleName
+        self.fileID = fileID
+        fromPath = from
+        toPath = to
+        statusName = status.rawValue
     }
 
-    init(container: ModelContainer) {
-        self.container = container
+    var status: Status {
+        get { Status(rawValue: statusName) ?? .done }
+        set { statusName = newValue.rawValue }
     }
 
-    func addItem(title: String = "") {
-        let item = Item(title: title)
-        if sidebar == .starred { item.isStarred = true }
-        container.mainContext.insert(item)
-        selection = item.id
+    var steps: [Step] {
+        get { (try? JSONDecoder().decode([Step].self, from: stepsData)) ?? [] }
+        set { stepsData = (try? JSONEncoder().encode(newValue)) ?? Data() }
     }
+
+    var problem: Problem? {
+        get { problemData.flatMap { try? JSONDecoder().decode(Problem.self, from: $0) } }
+        set { problemData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+
+    var fileName: String { URL(fileURLWithPath: fromPath).lastPathComponent }
+    var canUndo: Bool { status != .undone && !steps.isEmpty }
 }

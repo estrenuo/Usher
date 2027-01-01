@@ -5,8 +5,8 @@ import SwiftUI
 // Usher
 //   Usher                      the app
 //   APP_STORE=<file> Usher     use another database (tests, experiments)
-//   APP_SNAPSHOT=<dir> Usher   save a PNG of every sidebar page and Settings tab in light and dark mode, then quit
-//   APP_SEED=1 Usher           fill an empty /tmp store with sample items (tools/snap.sh)
+//   APP_SNAPSHOT=<dir> Usher   save a PNG of every page, sheet and Settings tab in light and dark mode, then quit
+//   APP_SEED=1 Usher           fill an empty /tmp store with sample folders and rules (tools/snap.sh)
 //   Usher --selftest           run the self-test on a /tmp store and quit with 0 or 1 (tools/selftest.sh)
 //   APP_ACCENT=<id> Usher      run with another accent from Theme.all (UI/Theme.swift)
 //   APP_GRID=1 Usher           draw the 8 pt grid and the layout probes over the window
@@ -14,7 +14,8 @@ import SwiftUI
 @main
 struct UsherApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @State private var model = AppModel(container: Store.makeContainer())
+    @ObservedObject private var menu = MenuState.shared
+    private let model = AppDelegate.model
 
     var body: some Scene {
         Window("Usher", id: "main") {
@@ -22,17 +23,37 @@ struct UsherApp: App {
                 .environment(model)
                 .themed()
                 .overlay { if GridOverlay.enabled { GridOverlay() } }
-                .frame(minWidth: 760, minHeight: 480)
+                .frame(minWidth: 860, minHeight: 480)
         }
         .modelContainer(model.container)
-        .defaultSize(width: 1100, height: 720)
+        .defaultSize(width: 1080, height: 680)
         .windowToolbarStyle(.unified)
         .commands {
             SidebarCommands()
             ToolbarCommands()
             CommandGroup(replacing: .newItem) {
-                Button("New Item") { model.addItem() }
+                Button("New Rule…") { model.newRule() }
                     .keyboardShortcut("n")
+                    .disabled(!menu.hasFolder)
+                Button("Add Folder…") { model.chooseFolders() }
+                    .keyboardShortcut("n", modifiers: [.command, .shift])
+            }
+            CommandMenu("Rules") {
+                Button("Edit Rule…") { if let folder = model.currentFolder, let rule = model.currentRule { model.editRule(rule, in: folder) } }
+                    .keyboardShortcut("e")
+                    .disabled(!menu.hasRule)
+                Button("Preview Rule…") { if let folder = model.currentFolder, let rule = model.currentRule { model.showPreview(of: rule, in: folder.uid) } }
+                    .keyboardShortcut("p", modifiers: [.command, .option])
+                    .disabled(!menu.hasRule)
+                Button("Undo for This File") { if let entry = model.currentEntry { model.undo(entry) } }
+                    .keyboardShortcut("z", modifiers: [.command, .option])
+                    .disabled(!menu.canUndo)
+                Divider()
+                Button("Check Folders Now") { model.watcher.check() }
+                    .keyboardShortcut("r")
+                    .disabled(menu.isPaused)
+                Button(menu.isPaused ? "Resume Watching" : "Pause Watching") { model.togglePause() }
+                    .keyboardShortcut("p", modifiers: [.command, .shift])
             }
         }
 
@@ -46,13 +67,34 @@ struct UsherApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// One model for the windows, the menus and the menu bar icon.
+    static let model = AppModel(container: Store.makeContainer())
+    private var statusMenu: StatusMenu?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let isLoginItem = NSAppleEventManager.shared().currentAppleEvent?
+            .paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == keyAELaunchedAsLogInItem
         // Started from a terminal, the process is not a foreground app yet.
         NSApp.setActivationPolicy(.regular)
-        NSApp.activate()
+        statusMenu = StatusMenu(model: Self.model)
+        if isLoginItem {
+            // Start quietly. The window opens from the Dock or the menu bar.
+            DispatchQueue.main.async { MainWindow.find()?.orderOut(nil) }
+        } else {
+            NSApp.activate()
+        }
+        // Snapshots show sample data and must not sort it.
+        if ProcessInfo.processInfo.environment["APP_SNAPSHOT"] == nil { Self.model.watcher.start() }
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    /// Closing the window keeps the watching going.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        guard !hasVisibleWindows, MainWindow.find() != nil else { return true }
+        MainWindow.show()
+        return false
+    }
 
     /// The self-test's result becomes the exit code, after a normal quit.
     func applicationWillTerminate(_ notification: Notification) {
@@ -81,7 +123,7 @@ enum Store {
     /// it does not list. A new @Model goes into this list.
     static func makeContainer() -> ModelContainer {
         do {
-            return try ModelContainer(for: Item.self, configurations: ModelConfiguration(url: url))
+            return try ModelContainer(for: WatchedFolder.self, ActivityEntry.self, configurations: ModelConfiguration(url: url))
         } catch {
             fatalError("Could not open the database at \(url.path): \(error)")
         }

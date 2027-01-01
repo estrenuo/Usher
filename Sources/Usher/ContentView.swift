@@ -1,18 +1,40 @@
 import SwiftData
 import SwiftUI
+import UsherKit
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openSettings) private var openSettings
+    @Query(sort: \WatchedFolder.order) private var folders: [WatchedFolder]
+
+    private var current: WatchedFolder? {
+        if case .folder(let id) = model.page { folders.first { $0.uid == id } } else { nil }
+    }
 
     var body: some View {
+        @Bindable var model = model
         NavigationSplitView {
-            sidebar
+            Sidebar(folders: folders)
+                .navigationSplitViewColumnWidth(min: 180, ideal: 212)
         } content: {
-            ItemList(page: model.sidebar ?? .all)
-                .navigationSplitViewColumnWidth(min: 260, ideal: 320)
+            Group {
+                if let current { FolderPage(folder: current).id(current.uid) } else { ActivityPage() }
+            }
+            .navigationSplitViewColumnWidth(min: 300, ideal: 380)
         } detail: {
-            ItemDetail()
+            if let current { RuleDetail(folder: current) } else { ActivityDetail() }
+        }
+        .isMainWindow()
+        .sheet(item: $model.sheet) { sheet in
+            switch sheet {
+            case .editor(let folder, let rule, let isNew): RuleEditor(folderID: folder, original: rule, isNew: isNew)
+            case .preview(let folder, let rule): PreviewSheet(folderID: folder, rule: rule)
+            }
+        }
+        .alert("Usher", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
+            Button("OK") {}
+        } message: {
+            Text(model.message ?? "")
         }
         .task {
             SeedData.insertIfRequested(into: model)
@@ -20,72 +42,53 @@ struct ContentView: View {
             Snapshot.runIfRequested(model: model, openSettings: openSettings)
         }
     }
-
-    private var sidebar: some View {
-        @Bindable var model = model
-        return List(SidebarItem.allCases, selection: $model.sidebar) { page in
-            Label(page.title, systemImage: page.symbol)
-                .tag(page)
-        }
-        .navigationSplitViewColumnWidth(min: 180, ideal: 212)
-    }
 }
 
-struct ItemList: View {
+private struct Sidebar: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.modelContext) private var context
-    @Query(sort: \Item.createdAt, order: .reverse) private var items: [Item]
-    let page: SidebarItem
-
-    private var visible: [Item] {
-        page == .starred ? items.filter(\.isStarred) : items
-    }
+    let folders: [WatchedFolder]
+    @State private var removing: WatchedFolder?
 
     var body: some View {
         @Bindable var model = model
-        List(visible, selection: $model.selection) { item in
-            Label(item.title, systemImage: item.isStarred ? "star.fill" : "circle")
-                .tag(item.id)
-                .contextMenu {
-                    Button("Delete", role: .destructive) { context.delete(item) }
+        List(selection: $model.page) {
+            Label("Activity", systemImage: "clock.arrow.circlepath")
+                .tag(Page.activity)
+            Section("Folders") {
+                ForEach(folders) { folder in
+                    Label(folder.name, systemImage: "folder")
+                        .badge(badge(for: folder))
+                        .opacity(folder.isActive ? 1 : 0.5)
+                        .help(folder.path.shortPath)
+                        .tag(Page.folder(folder.uid))
+                        .contextMenu {
+                            Button("Show in Finder") { AppModel.reveal(folder.path) }
+                            Button("Stop Watching…") { removing = folder }
+                        }
                 }
-        }
-        .overlay {
-            if visible.isEmpty {
-                ContentUnavailableView(
-                    "No Items",
-                    systemImage: page.symbol,
-                    description: Text("Press Command-N to add one.")
-                )
             }
         }
-        .navigationTitle(page.title)
-        .toolbar {
-            ToolbarItem {
-                Button("New Item", systemImage: "plus") { model.addItem() }
-                    .help("Add an item (Command-N)")
+        .safeAreaInset(edge: .bottom) {
+            VStack(alignment: .leading, spacing: Space.sm) {
+                if model.watcher.isPaused {
+                    Button("Resume Watching", systemImage: "play.fill") { model.togglePause() }
+                        .help("Usher is paused and leaves new files alone")
+                }
+                Button("Add Folder…", systemImage: "plus") { model.chooseFolders() }
+                    .help("Watch another folder (Shift-Command-N)")
             }
+            .buttonStyle(.borderless)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Space.lg)
+        }
+        .confirmationDialog("Stop watching “\(removing?.name ?? "")”?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })) {
+            Button("Stop Watching", role: .destructive) { if let folder = removing { model.removeFolder(folder) } }
+        } message: {
+            Text("Its rules are removed from Usher. The folder and the files in it stay as they are.")
         }
     }
-}
 
-struct ItemDetail: View {
-    @Environment(AppModel.self) private var model
-    @Query private var items: [Item]
-
-    var body: some View {
-        if let item = items.first(where: { $0.id == model.selection }) {
-            @Bindable var item = item
-            Form {
-                TextField("Title", text: $item.title)
-                Toggle("Starred", isOn: $item.isStarred)
-                TextField("Notes", text: $item.notes, axis: .vertical)
-                    .lineLimit(4...)
-            }
-            .formStyle(.grouped)
-            } else {
-            ContentUnavailableView("No Selection", systemImage: "sidebar.right")
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+    private func badge(for folder: WatchedFolder) -> Text? {
+        model.watcher.folderProblems[folder.uid] == nil ? nil : Text(Image(systemName: "exclamationmark.triangle"))
     }
 }

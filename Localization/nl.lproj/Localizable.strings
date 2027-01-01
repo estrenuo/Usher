@@ -1,0 +1,226 @@
+/* Folders and files */
+"2 files" = "2 bestanden";
+"Activity" = "Activiteit";
+"Add Folder" = "Voeg map toe";
+"Add Folder…" = "Voeg map toe…";
+"Folders" = "Mappen";
+"Desktop" = "Bureaublad";
+"Downloads" = "Downloads";
+"Photos" = "Foto’s";
+"Holiday.jpg" = "Vakantie.jpg";
+"Invoice.pdf" = "Factuur.pdf";
+"Watch" = "Bewaak";
+"Choose the folders Usher should watch. Nothing happens to your files until you turn on a rule." = "Kies de mappen die Usher moet bewaken. Er gebeurt niets met je bestanden totdat je een regel aanzet.";
+"Watch another folder (Shift-Command-N)" = "Bewaak nog een map (Shift-Command-N)";
+"Watch this folder" = "Bewaak deze map";
+"Include subfolders" = "Inclusief submappen";
+"Also sorts files in the folders inside this one" = "Sorteert ook bestanden in de mappen in deze map";
+"Show in Finder" = "Toon in Finder";
+"Show the file in Finder" = "Toon het bestand in Finder";
+"Stop Watching…" = "Stop met bewaken…";
+"Stop Watching" = "Stop met bewaken";
+"Stop watching “%@”?" = "Stoppen met het bewaken van ‘%@’?";
+"Its rules are removed from Usher. The folder and the files in it stay as they are." = "De regels worden uit Usher verwijderd. De map en de bestanden erin blijven zoals ze zijn.";
+
+/* Watching */
+"Check Folders Now" = "Controleer mappen nu";
+"Pause Watching" = "Pauzeer bewaken";
+"Resume Watching" = "Hervat bewaken";
+"Paused" = "Gepauzeerd";
+"Usher, paused" = "Usher, gepauzeerd";
+"Usher, a folder needs attention" = "Usher, een map vraagt aandacht";
+"Usher is paused and leaves new files alone" = "Usher is gepauzeerd en laat nieuwe bestanden met rust";
+"No folders to watch" = "Geen mappen om te bewaken";
+"Watching 1 folder" = "Bewaakt 1 map";
+"Watching %lld folders" = "Bewaakt %lld mappen";
+"Latest" = "Laatste";
+"Open Usher" = "Open Usher";
+"Quit Usher" = "Stop Usher";
+
+/* Rules */
+"Rules" = "Regels";
+"Rule" = "Regel";
+"New Rule" = "Nieuwe regel";
+"New Rule…" = "Nieuwe regel…";
+"Add a rule to this folder (Command-N)" = "Voeg een regel toe aan deze map (Command-N)";
+"Edit" = "Wijzig";
+"Edit…" = "Wijzig…";
+"Edit Rule…" = "Wijzig regel…";
+"Change this rule (Command-E)" = "Wijzig deze regel (Command-E)";
+"Preview" = "Voorvertoning";
+"Preview…" = "Voorvertoning…";
+"Preview Rule…" = "Voorvertoning van regel…";
+"See what this rule would do now (Option-Command-P)" = "Bekijk wat deze regel nu zou doen (Option-Command-P)";
+"Duplicate" = "Dupliceer";
+"%@ copy" = "%@ kopie";
+"Delete…" = "Verwijder…";
+"Delete Rule" = "Verwijder regel";
+"Delete “%@”?" = "‘%@’ verwijderen?";
+"Files it has handled stay where they are and can still be put back from Activity." = "Bestanden die de regel heeft behandeld blijven staan. Je kunt ze nog steeds terugzetten via Activiteit.";
+"No Rules" = "Geen regels";
+"A rule says which files it is for and where they go." = "Een regel zegt voor welke bestanden hij geldt en waar ze heen gaan.";
+"No Rule Selected" = "Geen regel geselecteerd";
+"Select a rule to see what it does." = "Selecteer een regel om te zien wat hij doet.";
+"Use “%@”" = "Gebruik ‘%@’";
+"Status" = "Status";
+"Off" = "Uit";
+"On" = "Aan";
+"On for all files" = "Aan voor alle bestanden";
+"On for files added since %@" = "Aan voor bestanden toegevoegd sinds %@";
+"Rules below this one also get the file." = "Regels onder deze krijgen het bestand ook.";
+"Rules below this one do not get the file any more." = "Regels onder deze krijgen het bestand niet meer.";
+
+/* Rule editor */
+"Name" = "Naam";
+"For example: Invoices" = "Bijvoorbeeld: Facturen";
+"If" = "Als";
+"Then" = "Dan";
+"All of these are true" = "Dit allemaal klopt";
+"Any of these is true" = "Een hiervan klopt";
+"Add Condition" = "Voeg voorwaarde toe";
+"Remove Condition" = "Verwijder voorwaarde";
+"Add Action" = "Voeg actie toe";
+"Remove Action" = "Verwijder actie";
+"Field" = "Kenmerk";
+"Comparison" = "Vergelijking";
+"Number" = "Getal";
+"Value" = "Waarde";
+"Action" = "Actie";
+"MB" = "MB";
+"days ago" = "dagen geleden";
+"Choose" = "Kies";
+"Choose…" = "Kies…";
+"Subfolder" = "Submap";
+"Subfolder, like {year}/{month}" = "Submap, zoals {year}/{month}";
+"New name" = "Nieuwe naam";
+"Work, Invoice" = "Werk, Factuur";
+"In names and subfolders you can use {name}, {ext}, {year}, {month} and {day}. The date is the day the file was created." = "In namen en submappen kun je {name}, {ext}, {year}, {month} en {day} gebruiken: naam, extensie, jaar, maand en dag. De datum is de dag waarop het bestand is aangemaakt.";
+"Let rules below this one have the file too" = "Geef het bestand ook aan de regels onder deze";
+"Cancel" = "Annuleer";
+"Continue" = "Ga door";
+"Save" = "Bewaar";
+
+/* Conditions */
+"Extension" = "Extensie";
+"Kind" = "Soort";
+"Size" = "Grootte";
+"Date added" = "Toegevoegd";
+"Date created" = "Aangemaakt";
+"Date modified" = "Gewijzigd";
+"Tags" = "Tags";
+"Downloaded from" = "Gedownload van";
+"Text inside" = "Tekst in bestand";
+"contains" = "bevat";
+"does not contain" = "bevat niet";
+"begins with" = "begint met";
+"ends with" = "eindigt op";
+"is" = "is";
+"is not" = "is niet";
+"is larger than" = "is groter dan";
+"is smaller than" = "is kleiner dan";
+"is more than" = "is meer dan";
+"is less than" = "is minder dan";
+"PDF" = "PDF";
+"Image" = "Afbeelding";
+"Document" = "Document";
+"Spreadsheet" = "Spreadsheet";
+"Presentation" = "Presentatie";
+"Archive" = "Archief";
+"Installer" = "Installatiebestand";
+"Audio" = "Audio";
+"Video" = "Video";
+"Other" = "Overig";
+
+/* Actions */
+"Move to folder" = "Verplaats naar map";
+"Copy to folder" = "Kopieer naar map";
+"Rename" = "Hernoem";
+"Add tags" = "Voeg tags toe";
+"Move to Trash" = "Zet in prullenmand";
+"Move to %@" = "Verplaats naar %@";
+"Copy to %@" = "Kopieer naar %@";
+"Rename to “%@”" = "Hernoem naar ‘%@’";
+"Add tags: %@" = "Voeg tags toe: %@";
+
+/* What is not right yet */
+"Give the rule a name." = "Geef de regel een naam.";
+"Add at least one condition." = "Voeg minstens één voorwaarde toe.";
+"Add at least one action." = "Voeg minstens één actie toe.";
+"Fill in every value." = "Vul elke waarde in.";
+"Use a number above zero." = "Gebruik een getal boven nul.";
+"Choose a destination folder." = "Kies een doelmap.";
+"Fill in the new name." = "Vul de nieuwe naam in.";
+"{%@} is not something Usher can fill in." = "{%@} kan Usher niet invullen.";
+"Nothing can come after Move to Trash." = "Na ‘Zet in prullenmand’ kan niets meer komen.";
+
+/* Preview */
+"Preview of “%@”" = "Voorvertoning van ‘%@’";
+"Nothing has been changed yet. Uncheck a file to leave it alone." = "Er is nog niets veranderd. Vink een bestand uit om het met rust te laten.";
+"%lld of %lld files" = "%lld van %lld bestanden";
+"Close" = "Sluit";
+"Leave Rule Off" = "Laat regel uit";
+"Only New Files" = "Alleen nieuwe bestanden";
+"Turns the rule on for files that arrive from now on" = "Zet de regel aan voor bestanden die vanaf nu binnenkomen";
+"Turn On and Apply" = "Zet aan en pas toe";
+"Turns the rule on and applies it to the checked files" = "Zet de regel aan en past hem toe op de aangevinkte bestanden";
+"Cannot Read the Folder" = "Kan de map niet lezen";
+"No Files Match Now" = "Nu past geen enkel bestand";
+"Turn the rule on and it waits for files that do." = "Zet de regel aan, dan wacht hij op bestanden die wel passen.";
+"Looking at the files…" = "Bestanden bekijken…";
+"The text in this file cannot be read now, so it is left alone." = "De tekst in dit bestand is nu niet te lezen, dus het blijft met rust.";
+"Nothing to change" = "Niets te veranderen";
+
+/* Activity */
+"File" = "Bestand";
+"When" = "Wanneer";
+"Was in" = "Stond in";
+"Is now in" = "Staat nu in";
+"What went wrong" = "Wat er misging";
+"What Usher did" = "Wat Usher deed";
+"Undo" = "Herstel";
+"Undo for This File" = "Herstel dit bestand";
+"Undone" = "Hersteld";
+"Put this file back the way it was (Option-Command-Z)" = "Zet dit bestand terug zoals het was (Option-Command-Z)";
+"File, folder or rule" = "Bestand, map of regel";
+"No Activity Yet" = "Nog geen activiteit";
+"Add a folder and a rule. Every file Usher touches shows up here, and you can undo it." = "Voeg een map en een regel toe. Elk bestand dat Usher aanraakt verschijnt hier, en je kunt het herstellen.";
+"No File Selected" = "Geen bestand geselecteerd";
+"Select a file to see what happened to it." = "Selecteer een bestand om te zien wat ermee is gebeurd.";
+"Renamed to %@" = "Hernoemd naar %@";
+"Moved to %@" = "Verplaatst naar %@";
+"Copied to %@" = "Gekopieerd naar %@";
+"Tagged %@" = "Tag toegevoegd: %@";
+"Moved to the Trash" = "In de prullenmand gezet";
+"The file is back. A copy that was changed since stays where it is: %@" = "Het bestand is terug. Een kopie die intussen is gewijzigd blijft staan: %@";
+
+/* Problems */
+"The folder %@ is not there. Connect the disk or choose another folder." = "De map %@ is er niet. Verbind de schijf of kies een andere map.";
+"The file is no longer where Usher left it. If a later rule moved it, undo that first." = "Het bestand staat niet meer waar Usher het heeft achtergelaten. Heeft een latere regel het verplaatst, herstel dat dan eerst.";
+"Usher may not use %@. Allow it in System Settings > Privacy & Security > Files & Folders." = "Usher mag %@ niet gebruiken. Sta het toe in Systeeminstellingen > Privacy en beveiliging > Bestanden en mappen.";
+"Another file is in its place now, so Usher leaves it alone." = "Er staat nu een ander bestand op die plek, dus Usher blijft ervan af.";
+"The new name would be empty." = "De nieuwe naam zou leeg zijn.";
+
+/* Settings */
+"OK" = "OK";
+"General" = "Algemeen";
+"Appearance" = "Weergave";
+"Open Usher at login" = "Open Usher bij inloggen";
+"Show Usher in the menu bar" = "Toon Usher in de menubalk";
+"Usher sorts files as long as it is open, also without a window. Quitting stops it." = "Usher sorteert bestanden zolang de app open is, ook zonder venster. Na afsluiten stopt het sorteren.";
+"Allow Usher in System Settings > General > Login Items." = "Sta Usher toe in Systeeminstellingen > Algemeen > Inloggen.";
+"Accent color" = "Accentkleur";
+"Preview of the accent color" = "Voorbeeld van de accentkleur";
+"System" = "Systeem";
+"Blue" = "Blauw";
+"Indigo" = "Indigo";
+"Violet" = "Violet";
+"Pink" = "Roze";
+"Red" = "Rood";
+"Orange" = "Oranje";
+"Yellow" = "Geel";
+"Mint" = "Mint";
+"Teal" = "Blauwgroen";
+"Graphite" = "Grafiet";
+
+/* The same in both languages */
+"Usher" = "Usher";

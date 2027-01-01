@@ -1,0 +1,240 @@
+import AppKit
+import SwiftData
+import SwiftUI
+import UsherKit
+
+enum Page: Hashable {
+    case activity
+    case folder(UUID)
+}
+
+/// App-wide state and every action that menus, toolbars and views share.
+@Observable
+final class AppModel {
+    enum Sheet: Identifiable {
+        case editor(folder: UUID, rule: Rule, isNew: Bool)
+        case preview(folder: UUID, rule: Rule)
+
+        var id: String {
+            switch self {
+            case .editor(_, let rule, _): "editor-\(rule.id)"
+            case .preview(_, let rule): "preview-\(rule.id)"
+            }
+        }
+    }
+
+    let container: ModelContainer
+    let watcher: Watcher
+    var page: Page? = .activity { didSet { selectedRule = nil; syncMenus() } }
+    var selectedRule: UUID? { didSet { syncMenus() } }
+    var selectedEntry: UUID? { didSet { syncMenus() } }
+    var sheet: Sheet? { didSet { syncMenus() } }
+    /// Shown once in an alert.
+    var message: String?
+    /// Settings reopens on the last tab. Test and snapshot runs leave it alone.
+    var settingsTab: SettingsTab = SettingsTab(rawValue: UserDefaults.standard.string(forKey: "settings.tab") ?? "") ?? .general {
+        didSet { if !Store.isOverridden { UserDefaults.standard.set(settingsTab.rawValue, forKey: "settings.tab") } }
+    }
+
+    private var context: ModelContext { container.mainContext }
+
+    init(container: ModelContainer) {
+        self.container = container
+        watcher = Watcher(container: container)
+        if let first = folders().first { page = .folder(first.uid) }
+        syncMenus()
+    }
+
+    // MARK: Lookups
+
+    func folders() -> [WatchedFolder] {
+        (try? context.fetch(FetchDescriptor<WatchedFolder>(sortBy: [SortDescriptor(\.order)]))) ?? []
+    }
+
+    func folder(_ id: UUID) -> WatchedFolder? { folders().first { $0.uid == id } }
+
+    var currentFolder: WatchedFolder? {
+        if case .folder(let id) = page { folder(id) } else { nil }
+    }
+
+    var currentRule: Rule? { currentFolder?.rules.first { $0.id == selectedRule } }
+
+    var currentEntry: ActivityEntry? {
+        guard page == .activity, let id = selectedEntry else { return nil }
+        return (try? context.fetch(FetchDescriptor<ActivityEntry>(predicate: #Predicate { $0.uid == id })))?.first
+    }
+
+    // MARK: Folders
+
+    func chooseFolders() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = true
+        panel.prompt = String(localized: "Watch")
+        panel.message = String(localized: "Choose the folders Usher should watch. Nothing happens to your files until you turn on a rule.")
+        if panel.runModal() == .OK { panel.urls.forEach { addFolder($0) } }
+    }
+
+    func addFolder(_ url: URL) {
+        let path = url.standardizedFileURL.path(percentEncoded: false)
+        let clean = path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
+        let all = folders()
+        if let known = all.first(where: { $0.path == clean }) {
+            page = .folder(known.uid)
+            return
+        }
+        let folder = WatchedFolder(path: clean, order: (all.last?.order ?? 0) + 1)
+        context.insert(folder)
+        save()
+        page = .folder(folder.uid)
+    }
+
+    /// Stops watching. The files and the folder itself stay as they are.
+    func removeFolder(_ folder: WatchedFolder) {
+        if page == .folder(folder.uid) { page = .activity }
+        context.delete(folder)
+        save()
+    }
+
+    /// Saves, and lets the watcher take up the new situation.
+    func save() {
+        try? context.save()
+        syncMenus()
+        watcher.reload()
+    }
+
+    // MARK: Rules
+
+    func newRule() {
+        guard let folder = currentFolder else { return }
+        sheet = .editor(folder: folder.uid, rule: Rule(conditions: [Condition()], actions: [Action()]), isNew: true)
+    }
+
+    func editRule(_ rule: Rule, in folder: WatchedFolder) {
+        sheet = .editor(folder: folder.uid, rule: rule, isNew: false)
+    }
+
+    func duplicateRule(_ rule: Rule, in folder: WatchedFolder) {
+        var copy = rule
+        copy.id = UUID()
+        copy.isOn = false
+        copy.name = String(localized: "\(rule.name) copy")
+        var rules = folder.rules
+        rules.insert(copy, at: (rules.firstIndex { $0.id == rule.id } ?? rules.count - 1) + 1)
+        folder.rules = rules
+        save()
+        selectedRule = copy.id
+    }
+
+    func deleteRule(_ id: UUID, in folder: WatchedFolder) {
+        folder.rules.removeAll { $0.id == id }
+        if selectedRule == id { selectedRule = nil }
+        save()
+    }
+
+    func moveRules(in folder: WatchedFolder, from source: IndexSet, to target: Int) {
+        folder.rules.move(fromOffsets: source, toOffset: target)
+        save()
+    }
+
+    /// Keeps what was edited. A rule that is on and now does something else is
+    /// turned off until the user has seen in the preview what that means.
+    func store(_ edited: Rule, replacing old: Rule, in folderID: UUID) {
+        guard let folder = folder(folderID) else { return }
+        var rule = edited.replacing(old)
+        let isKnown = folder.rules.contains { $0.id == old.id }
+        let needsPreview = !isKnown || (old.isOn && rule.id != old.id)
+        if needsPreview { rule.isOn = false }
+        put(rule, replacing: old.id, in: folder)
+        sheet = nil
+        selectedRule = rule.id
+        // The preview opens when the editor is gone; two sheets cannot trade places at once.
+        if needsPreview { showPreview(of: rule, in: folderID, after: .milliseconds(400)) }
+    }
+
+    func showPreview(of rule: Rule, in folderID: UUID, after delay: Duration = .zero) {
+        Task {
+            try? await Task.sleep(for: delay)
+            sheet = .preview(folder: folderID, rule: rule)
+        }
+    }
+
+    func turnOff(_ rule: Rule, in folder: WatchedFolder) {
+        var rule = rule
+        rule.isOn = false
+        put(rule, replacing: rule.id, in: folder)
+    }
+
+    enum Scope {
+        /// Also files that are there now, apart from the ones unchecked in the preview.
+        case allFiles(chosen: Set<String>, leaveAlone: [FileFacts])
+        case onlyNewFiles
+    }
+
+    func turnOn(_ rule: Rule, in folderID: UUID, for scope: Scope) {
+        guard let folder = folder(folderID) else { return }
+        var rule = rule
+        rule.isOn = true
+        switch scope {
+        case .onlyNewFiles:
+            rule.activeSince = .now
+            put(rule, replacing: rule.id, in: folder)
+        case .allFiles(let chosen, let leaveAlone):
+            rule.activeSince = .distantPast
+            // First the exceptions, so the watcher cannot get to them before they are known.
+            watcher.leaveAlone(leaveAlone, rule: rule, folderID: folderID)
+            put(rule, replacing: rule.id, in: folder)
+            watcher.apply(rule, in: folder.plan, to: chosen)
+        }
+    }
+
+    private func put(_ rule: Rule, replacing id: UUID, in folder: WatchedFolder) {
+        var rules = folder.rules
+        if let index = rules.firstIndex(where: { $0.id == id }) { rules[index] = rule } else { rules.append(rule) }
+        folder.rules = rules
+        save()
+    }
+
+    // MARK: Activity
+
+    func undo(_ entry: ActivityEntry) {
+        watcher.undo(entry) { [weak self] message in self?.message = message }
+    }
+
+    static func reveal(_ path: String) {
+        let url = URL(fileURLWithPath: path)
+        if FileManager.default.fileExists(atPath: path) {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+        } else {
+            NSWorkspace.shared.open(url.deletingLastPathComponent())
+        }
+    }
+
+    func syncMenus() {
+        MenuState.shared.update(hasFolder: currentFolder != nil && sheet == nil, hasRule: currentRule != nil && sheet == nil,
+                                canUndo: currentEntry?.canUndo == true && sheet == nil, isPaused: watcher.isPaused)
+    }
+
+    func togglePause() {
+        watcher.isPaused.toggle()
+        syncMenus()
+    }
+}
+
+/// What the menu bar commands depend on. SwiftUI commands do not follow an
+/// @Observable model, so the App observes this and passes the values in.
+final class MenuState: ObservableObject {
+    static let shared = MenuState()
+    @Published private(set) var hasFolder = false
+    @Published private(set) var hasRule = false
+    @Published private(set) var canUndo = false
+    @Published private(set) var isPaused = false
+
+    func update(hasFolder: Bool, hasRule: Bool, canUndo: Bool, isPaused: Bool) {
+        if self.hasFolder != hasFolder { self.hasFolder = hasFolder }
+        if self.hasRule != hasRule { self.hasRule = hasRule }
+        if self.canUndo != canUndo { self.canUndo = canUndo }
+        if self.isPaused != isPaused { self.isPaused = isPaused }
+    }
+}
