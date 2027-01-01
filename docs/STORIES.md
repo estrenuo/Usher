@@ -67,7 +67,7 @@ Acceptance:
 - [self] A new file is sorted without any click.
 - [unit] A file that is still growing, or a browser's partial download, is left until it is complete.
 - [unit] A rule handles the same file once, so a rename rule cannot repeat itself.
-- [manual] Works for Downloads after macOS asked for access. (not yet checked)
+- [manual] Works for Downloads after macOS asked for access.
 Status: done
 Source: BRIEF Main jobs 1; Watcher, Sorter.sort; SorterTests, SelfTest checkSorting
 
@@ -77,7 +77,7 @@ Screens: folder
 Acceptance:
 - [unit] The first matching rule wins.
 - [unit] With keep matching on, later rules run on the result.
-- [manual] Dragging a rule changes the order. (not yet checked)
+- [manual] Dragging a rule changes the order.
 Status: done
 Source: interview; Sorter.process; SorterTests
 
@@ -96,7 +96,7 @@ As the user, I see the state, the latest files, and pause or resume.
 Acceptance:
 - [self] Paused, a new file stays put; after resuming it is sorted.
 - [self] Closing the window keeps the watching going.
-- [manual] The menu shows the state and recent files. (not yet checked)
+- [manual] The menu shows the state and recent files.
 Status: done
 Source: interview; StatusMenu, MainWindow; SelfTest checkSorting, checkWindow
 
@@ -104,7 +104,7 @@ Source: interview; StatusMenu, MainWindow; SelfTest checkSorting, checkWindow
 As the user, I turn on a setting and Usher starts with my Mac.
 Screens: settings-general
 Acceptance:
-- [manual] After logging in, Usher runs without opening its window. (not yet checked)
+- [manual] After logging in, Usher runs without opening its window.
 Status: done
 Source: interview; GeneralSettings, AppDelegate
 
@@ -114,7 +114,7 @@ Screens: every page, run with `-AppleLanguages '(nl)'`
 Acceptance:
 - [self] Every name of a field, comparison and action has a Dutch text.
 - [snap] No English text on the Dutch pages.
-- [manual] The menu bar menu and the system dialogs are in Dutch too. (not yet checked)
+- [manual] The menu bar menu and the system dialogs are in Dutch too.
 Status: done
 Source: interview; Localization, tools/check-strings.py; SelfTest checkWords
 
