@@ -132,6 +132,14 @@ public actor Sorter {
         }
     }
 
+    /// What one rule would do to one file, when `answers` is what is known about it. Touches nothing.
+    public func proposal(_ rule: Rule, in plan: FolderPlan, for url: URL, history: History, answers: Answers, now: Date = .now) -> Outcome? {
+        guard let facts = FileFacts(at: url).map(withCachedText) else { return nil }
+        var performer = Performer(isRehearsal: true)
+        return Self.process(facts, rules: Self.rules(of: plan, trying: rule), ran: history[facts.id] ?? [], answers: answers, access: plan.claudeAccess,
+                            now: now, trying: rule.id, performer: &performer)
+    }
+
     /// Does what the preview showed, for the chosen files only.
     public func apply(_ rule: Rule, in plan: FolderPlan, to chosen: Set<String>, history: History, answers: Answers = [:], now: Date = .now,
                       report: @Sendable (Outcome) async -> Void) async throws(Problem) {

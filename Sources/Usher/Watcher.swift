@@ -204,6 +204,15 @@ final class Watcher {
         }
     }
 
+    /// What would happen to a file once the user gives these details.
+    func proposal(_ rule: Rule, in plan: FolderPlan, for path: String, details: [Detail: String]) async -> Outcome? {
+        let url = URL(fileURLWithPath: path)
+        guard let facts = FileFacts(at: url) else { return nil }
+        var answers = claude.answers
+        answers[facts.id, default: []].append(KnownAnswer(about: facts, access: plan.claudeAccess, answer: rule.approved(details), isFromUser: true))
+        return await sorter.proposal(rule, in: plan, for: url, history: history, answers: answers)
+    }
+
     func leaveAlone(_ files: [FileFacts], rule: Rule, folderID: UUID) {
         for file in files {
             let id = FileFacts.track(file.url) ?? file.id

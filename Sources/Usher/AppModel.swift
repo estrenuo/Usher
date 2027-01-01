@@ -5,6 +5,7 @@ import UsherKit
 
 enum Page: Hashable {
     case activity
+    case review
     case folder(UUID)
 }
 
@@ -28,9 +29,17 @@ final class AppModel {
     let container: ModelContainer
     let watcher: Watcher
     let claude: ClaudeDesk
-    var page: Page? = .activity { didSet { selectedRule = nil; syncMenus() } }
+    var page: Page? = .activity { didSet { selectedRule = nil; selectedItem = nil; syncMenus() } }
     var selectedRule: UUID? { didSet { syncMenus() } }
     var selectedEntry: UUID? { didSet { syncMenus() } }
+    /// The file on the review page, and its details as the user has them now.
+    var selectedItem: UUID? {
+        didSet {
+            if selectedItem != oldValue { itemDetails = currentItem?.answer?.details ?? [:] }
+            syncMenus()
+        }
+    }
+    var itemDetails: [Detail: String] = [:] { didSet { syncMenus() } }
     var sheet: Sheet? { didSet { syncMenus() } }
     /// Shown once in an alert.
     var message: String?
@@ -219,6 +228,48 @@ final class AppModel {
         save()
     }
 
+    // MARK: Review
+
+    var currentItem: ClaudeItem? {
+        guard page == .review, let id = selectedItem else { return nil }
+        let review = ClaudeItem.State.review.rawValue
+        return (try? context.fetch(FetchDescriptor<ClaudeItem>(predicate: #Predicate { $0.uid == id && $0.stateName == review })))?.first
+    }
+
+    /// The rule of that file. An empty one when it is gone.
+    var currentItemRule: Rule {
+        currentItem.flatMap { item in folder(item.folderID)?.rules.first { $0.id == item.ruleID } } ?? Rule()
+    }
+
+    /// Every detail the rule needs is there and can be used.
+    var canApprove: Bool {
+        guard currentItem != nil else { return false }
+        let rule = currentItemRule
+        return rule.usesClaude && rule.details.allSatisfy { $0.clean(itemDetails[$0] ?? "") != nil }
+    }
+
+    func proposal() async -> Outcome? {
+        guard let item = currentItem, let folder = folder(item.folderID) else { return nil }
+        return await watcher.proposal(currentItemRule, in: folder.plan, for: item.path, details: itemDetails)
+    }
+
+    func approveItem() {
+        guard canApprove, let item = currentItem, let folder = folder(item.folderID) else { return }
+        let rule = currentItemRule
+        // Gone in the meantime: a round clears it from the list.
+        guard let facts = FileFacts(at: URL(fileURLWithPath: item.path)) else { return watcher.check() }
+        claude.approve(item, rule: rule, details: itemDetails, about: facts, access: folder.claudeAccess)
+        watcher.apply(rule, in: folder.plan, to: [facts.id])
+        selectedItem = nil
+    }
+
+    func rejectItem() {
+        guard let item = currentItem else { return }
+        if let facts = FileFacts(at: URL(fileURLWithPath: item.path)) { watcher.leaveAlone([facts], rule: currentItemRule, folderID: item.folderID) }
+        claude.close(item)
+        selectedItem = nil
+    }
+
     // MARK: Activity
 
     func undo(_ entry: ActivityEntry) {
@@ -236,7 +287,8 @@ final class AppModel {
 
     func syncMenus() {
         MenuState.shared.update(hasFolder: currentFolder != nil && sheet == nil, hasRule: currentRule != nil && sheet == nil,
-                                canUndo: currentEntry?.canUndo == true && sheet == nil, isPaused: watcher.isPaused)
+                                canUndo: currentEntry?.canUndo == true && sheet == nil, isPaused: watcher.isPaused,
+                                hasItem: currentItem != nil && sheet == nil, canApprove: canApprove && sheet == nil)
     }
 
     func togglePause() {
@@ -253,8 +305,12 @@ final class MenuState: ObservableObject {
     @Published private(set) var hasRule = false
     @Published private(set) var canUndo = false
     @Published private(set) var isPaused = false
+    @Published private(set) var hasItem = false
+    @Published private(set) var canApprove = false
 
-    func update(hasFolder: Bool, hasRule: Bool, canUndo: Bool, isPaused: Bool) {
+    func update(hasFolder: Bool, hasRule: Bool, canUndo: Bool, isPaused: Bool, hasItem: Bool, canApprove: Bool) {
+        if self.hasItem != hasItem { self.hasItem = hasItem }
+        if self.canApprove != canApprove { self.canApprove = canApprove }
         if self.hasFolder != hasFolder { self.hasFolder = hasFolder }
         if self.hasRule != hasRule { self.hasRule = hasRule }
         if self.canUndo != canUndo { self.canUndo = canUndo }

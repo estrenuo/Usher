@@ -56,6 +56,18 @@ enum SeedData {
         add("Editor 9.dmg", 2, [.trashed(from: old, to: "/tmp/Usher-sample/Trash/Editor 9.dmg")], to: "/tmp/Usher-sample/Trash/Editor 9.dmg", hours: 27)
         add("cat.png", 1, [.moved(from: old, to: "\(pictures)/cat.png", madeFolders: [])], to: root.appending(path: "Downloads/cat.png").path, hours: 50, status: .undone)
         model.claude.pretend(.ready)
+        let contracts = downloads.rules[3]
+        func ask(_ name: String, _ answer: ClaudeAnswer?) {
+            let item = ClaudeItem(folderID: downloads.uid, ruleID: contracts.id, ruleName: contracts.name, fileID: UUID().uuidString)
+            item.path = root.appending(path: "Downloads/\(name)").path
+            item.need = ClaudeNeed(questions: ["a signed contract"], details: contracts.details)
+            item.answer = answer
+            item.state = answer == nil ? .waiting : .review
+            context.insert(item)
+        }
+        ask("Boarding pass.pdf", ClaudeAnswer(verdicts: ["a signed contract": .unsure], details: [.sender: "Northwind", .documentDate: "2026-12-29"],
+                                              asked: contracts.details, isSureOfDetails: false, reason: "The name says boarding pass, but it mentions an agreement."))
+        ask("invoice_march.pdf", .unsure(of: ClaudeNeed(questions: ["a signed contract"], details: contracts.details)))
         model.save()
         model.page = .folder(downloads.uid)
     }
@@ -64,7 +76,7 @@ enum SeedData {
     static func pages(_ model: AppModel) -> [(String, () -> Void)] {
         let folders = model.folders()
         guard let first = folders.first, let last = folders.last, let rule = first.rules.first else {
-            return [("no-folders", { model.page = .activity })]
+            return [("no-folders", { model.page = .activity }), ("review-empty", { model.page = .review })]
         }
         return [
             ("folder", { model.page = .folder(first.uid); model.selectedRule = rule.id }),
@@ -74,6 +86,12 @@ enum SeedData {
                 let all = try? model.container.mainContext.fetch(FetchDescriptor<ActivityEntry>(sortBy: [SortDescriptor(\.date, order: .reverse)]))
                 model.selectedEntry = all?.first?.uid
             }),
+            ("review", {
+                model.page = .review
+                model.selectedItem = model.claude.items(.review).first?.uid
+                model.itemDetails[.subject] = "Flight to Lisbon"
+            }),
+            ("review-open", { model.page = .review; model.selectedItem = model.claude.items(.review).last?.uid }),
             ("editor", { model.page = .folder(first.uid); model.editRule(rule, in: first) }),
             ("editor-new", { model.page = .folder(first.uid); model.newRule() }),
             ("editor-claude", { model.page = .folder(first.uid); model.editRule(first.rules[3], in: first) }),

@@ -9,7 +9,7 @@
 | Milestone | done | doing | todo |
 |---|---|---|---|
 | M1 Local rules | 10 | 0 | 0 |
-| M2 Claude | 0 | 5 | 3 |
+| M2 Claude | 0 | 6 | 2 |
 | M3 More reach | 0 | 0 | 6 |
 
 ## M1 Local rules
@@ -180,8 +180,13 @@ Source: BRIEF Main jobs 2; built, not merged: UsherKit/Pattern.swift, Decision.s
 As the user, I approve, change or reject Claude's proposals in a list.
 Acceptance:
 - [self] An unsure answer moves nothing until I approve.
-Status: todo
-Source: interview
+- [self] I can change a detail, and see where the file goes before I approve.
+- [self] A file I leave alone is off the list and no rule takes it.
+- [snap] With nothing to review the page says so.
+Screens: review, review-open, review-empty
+UX: A page next to Activity with a count in the sidebar. Approving takes the same path as a preview.
+Status: doing
+Source: interview; built, not merged: ReviewPage, AppModel.approveItem, Sorter.proposal; SelfTest checkReview
 
 ### S-026 Keep my plan free for other work
 As the user, I set a daily maximum; files over it wait.

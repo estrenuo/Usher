@@ -153,6 +153,20 @@ final class ClaudeDesk {
         try? context.save()
     }
 
+    // MARK: The user decides
+
+    /// The user's word counts as a sure answer about the file as it is now.
+    func approve(_ item: ClaudeItem, rule: Rule, details: [Detail: String], about facts: FileFacts, access: ClaudeAccess) {
+        keep(KnownAnswer(about: facts, access: access, answer: rule.approved(details, reason: item.answer?.reason ?? ""), isFromUser: true), in: item)
+    }
+
+    /// Off the list. What Claude said about it stays known.
+    func close(_ item: ClaudeItem) {
+        unlist(item)
+        item.state = .known
+        try? context.save()
+    }
+
     // MARK: Asking
 
     /// Goes through the waiting files, one at a time, until none is left or the gate closes.

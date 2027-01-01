@@ -41,6 +41,17 @@ struct UsherApp: App {
                 Button("Add Folder…") { model.chooseFolders() }
                     .keyboardShortcut("n", modifiers: [.command, .shift])
             }
+            CommandMenu("Review") {
+                Button("Files to Review") { MainWindow.show(); model.page = .review }
+                    .keyboardShortcut("l", modifiers: [.command, .option])
+                Divider()
+                Button("Approve") { model.approveItem() }
+                    .keyboardShortcut(.return)
+                    .disabled(!menu.canApprove)
+                Button("Leave It Alone") { model.rejectItem() }
+                    .keyboardShortcut(.return, modifiers: [.command, .option])
+                    .disabled(!menu.hasItem)
+            }
             CommandMenu("Rules") {
                 Button("Edit Rule…") { if let folder = model.currentFolder, let rule = model.currentRule { model.editRule(rule, in: folder) } }
                     .keyboardShortcut("e")

@@ -110,4 +110,50 @@ extension SelfTest {
         bench.end()
         fake.end()
     }
+
+    static func checkReview(model: AppModel) async {
+        guard let bench = Bench(model) else { return check("a folder can be added", false) }
+        let fake = FakeClaude(), claude = model.claude, before = claude.command
+        claude.command = fake.command
+        bench.folder.rules = [askingRule(bench), Rule(name: "Rest", isOn: true, conditions: [Condition(.name, .contains, text: "unsure")], actions: [Action(.trash)])]
+        model.save()
+        model.turnOn(bench.folder.rules[0], in: bench.folder.uid, for: .onlyNewFiles)
+        try? await Task.sleep(for: .seconds(1.1))
+
+        fake.answers(form("unsure", sender: "", sure: false))
+        for name in ["usher unsure 1.txt", "usher unsure 2.txt"] { bench.write(name) }
+        let isListed = await wait { claude.items(.review).count == 2 }
+        try? await Task.sleep(for: .seconds(3))
+        check("an unsure answer moves nothing, and no lower rule takes the file", isListed && bench.has("in/usher unsure 1.txt") && bench.has("in/usher unsure 2.txt"))
+        check("and it is asked only once", fake.calls == 2)
+
+        func select(_ name: String) { model.page = .review; model.selectedItem = claude.items(.review).first { $0.fileName == name }?.uid }
+        select("usher unsure 1.txt")
+        check("with a detail missing it cannot be approved", !model.canApprove)
+        model.itemDetails[.sender] = "Fabrikam"
+        let shown = await model.proposal()
+        check("with the detail filled in, the proposal shows where it goes", model.canApprove && shown?.final.url.path.hasSuffix("out/Fabrikam/usher unsure 1.txt") == true && bench.has("in/usher unsure 1.txt"))
+        model.approveItem()
+        check("approved, it goes there", await wait { bench.has("out/Fabrikam/usher unsure 1.txt") })
+        if let entry = entries(model).first(where: { $0.fileName == "usher unsure 1.txt" }) {
+            model.undo(entry)
+            check("an approved file can be put back", await wait { bench.has("in/usher unsure 1.txt") })
+        } else {
+            check("an approved file is in the activity", false)
+        }
+        select("usher unsure 2.txt")
+        model.rejectItem()
+        model.watcher.check()
+        try? await Task.sleep(for: .seconds(4))
+        check("a rejected file stays, off the list, and no other rule takes it", bench.has("in/usher unsure 2.txt") && claude.items(.review).isEmpty)
+        check("nothing was asked again", fake.calls == 2)
+
+        bench.write("usher unsure 3.txt")
+        _ = await wait { claude.items(.review).count == 1 }
+        try? FileManager.default.removeItem(at: bench.root.appending(path: "in/usher unsure 3.txt"))
+        check("a file that is gone leaves the list", await wait { claude.items(.review).isEmpty })
+        claude.command = before
+        bench.end()
+        fake.end()
+    }
 }
