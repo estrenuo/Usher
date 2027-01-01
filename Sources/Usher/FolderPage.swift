@@ -19,6 +19,16 @@ struct FolderPage: View {
                 Toggle("Watch this folder", isOn: saved(\.isActive))
                 Toggle("Include subfolders", isOn: saved(\.includesSubfolders))
                     .help("Also sorts files in the folders inside this one")
+                VStack(alignment: .leading, spacing: 2) {
+                    Picker("Claude may see", selection: saved(\.claudeAccess)) {
+                        ForEach(ClaudeAccess.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .fixedSize()
+                    Text(folder.claudeAccess.explanation)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .toggleStyle(.checkbox)
             .selectionDisabled()
@@ -68,7 +78,7 @@ struct FolderPage: View {
         }
     }
 
-    private func saved(_ key: ReferenceWritableKeyPath<WatchedFolder, Bool>) -> Binding<Bool> {
+    private func saved<Value>(_ key: ReferenceWritableKeyPath<WatchedFolder, Value>) -> Binding<Value> {
         Binding(get: { folder[keyPath: key] }, set: { folder[keyPath: key] = $0; model.save() })
     }
 }

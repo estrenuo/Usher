@@ -10,6 +10,7 @@ final class WatchedFolder {
     var includesSubfolders: Bool = false
     var isActive: Bool = true
     var order: Int = 0
+    var claudeAccessName: String = ClaudeAccess.metadata.rawValue
     /// The rules as JSON: they are always read and written together, in order.
     var rulesData: Data = Data()
 
@@ -26,7 +27,13 @@ final class WatchedFolder {
         set { if let data = try? JSONEncoder().encode(newValue) { rulesData = data } }
     }
 
-    var plan: FolderPlan { FolderPlan(id: uid, url: url, includesSubfolders: includesSubfolders, rules: rules) }
+    /// What Claude may see of the files in this folder.
+    var claudeAccess: ClaudeAccess {
+        get { ClaudeAccess(rawValue: claudeAccessName) ?? .nothing }
+        set { claudeAccessName = newValue.rawValue }
+    }
+
+    var plan: FolderPlan { FolderPlan(id: uid, url: url, includesSubfolders: includesSubfolders, rules: rules, claudeAccess: claudeAccess) }
 }
 
 /// One rule applied to one file.

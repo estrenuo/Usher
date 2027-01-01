@@ -244,5 +244,13 @@
 "Check Again" = "Controleer opnieuw";
 "Usher runs your own Claude Code with your own plan, and is meant for your own use. It never sees or keeps your login. What you ask counts toward the limits of your plan." = "Usher gebruikt je eigen Claude Code met je eigen abonnement, en is bedoeld voor eigen gebruik. Je login ziet of bewaart Usher nooit. Wat je vraagt telt mee voor de limieten van je abonnement.";
 
+"Claude may see" = "Claude mag zien";
+"Nothing" = "Niets";
+"Name and details" = "Naam en kenmerken";
+"Text inside too" = "Ook de tekst in het bestand";
+"Rules in this folder cannot ask Claude about a file." = "Regels in deze map kunnen Claude niets over een bestand vragen.";
+"Only when a rule asks: name, kind, size, dates, tags and the site it came from." = "Alleen als een regel erom vraagt: naam, soort, grootte, datums, tags en de site van herkomst.";
+"Only when a rule asks: name, details and the first 8,000 characters of the text." = "Alleen als een regel erom vraagt: naam, kenmerken en de eerste 8000 tekens van de tekst.";
+
 /* The same in both languages */
 "Usher" = "Usher";

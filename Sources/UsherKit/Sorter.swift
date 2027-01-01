@@ -7,12 +7,14 @@ public struct FolderPlan: Sendable {
     public var url: URL
     public var includesSubfolders: Bool
     public var rules: [Rule]
+    public var claudeAccess: ClaudeAccess
 
-    public init(id: UUID, url: URL, includesSubfolders: Bool = false, rules: [Rule]) {
+    public init(id: UUID, url: URL, includesSubfolders: Bool = false, rules: [Rule], claudeAccess: ClaudeAccess = .metadata) {
         self.id = id
         self.url = url
         self.includesSubfolders = includesSubfolders
         self.rules = rules
+        self.claudeAccess = claudeAccess
     }
 }
 

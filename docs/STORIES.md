@@ -9,7 +9,7 @@
 | Milestone | done | doing | todo |
 |---|---|---|---|
 | M1 Local rules | 10 | 0 | 0 |
-| M2 Claude | 0 | 1 | 7 |
+| M2 Claude | 0 | 2 | 6 |
 | M3 More reach | 0 | 0 | 6 |
 
 ## M1 Local rules
@@ -137,8 +137,11 @@ Source: BRIEF Claude; built, not merged: UsherKit/ClaudeCommand.swift, ClaudeSet
 As the user, I pick nothing, name and metadata, or contents too.
 Acceptance:
 - [unit] The request holds no file text unless the folder allows contents.
-Status: todo
-Source: interview
+- [unit] Of a download address only the site is sent.
+- [self] A new folder shows name and details only, and the choice is kept per folder.
+Screens: folder
+Status: doing
+Source: interview; built, not merged: UsherKit/ClaudeJudge.swift, FolderPage; ClaudeJudgeTests, SelfTest checkFolders
 
 ### S-022 Write a rule in plain words
 As the user, I type a sentence and get a rule I can read and change.

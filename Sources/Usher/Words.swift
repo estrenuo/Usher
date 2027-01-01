@@ -116,6 +116,24 @@ nonisolated extension Action {
     }
 }
 
+nonisolated extension ClaudeAccess {
+    var title: String {
+        switch self {
+        case .nothing: String(localized: "Nothing")
+        case .metadata: String(localized: "Name and details")
+        case .contents: String(localized: "Text inside too")
+        }
+    }
+
+    var explanation: String {
+        switch self {
+        case .nothing: String(localized: "Rules in this folder cannot ask Claude about a file.")
+        case .metadata: String(localized: "Only when a rule asks: name, kind, size, dates, tags and the site it came from.")
+        case .contents: String(localized: "Only when a rule asks: name, details and the first 8,000 characters of the text.")
+        }
+    }
+}
+
 nonisolated extension RuleIssue {
     var text: String {
         switch self {

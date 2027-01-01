@@ -44,7 +44,7 @@ public enum Pattern {
     }
 
     /// No path separators, no control characters, no hidden names.
-    private static func clean(_ text: String) -> String {
+    static func clean(_ text: String) -> String {
         let plain = String(String.UnicodeScalarView(text.unicodeScalars.map {
             $0 == ":" ? "-" : CharacterSet.controlCharacters.contains($0) ? " " : $0
         }))
