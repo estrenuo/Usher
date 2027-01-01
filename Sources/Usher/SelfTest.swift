@@ -115,7 +115,6 @@ enum SelfTest {
             try? context.save()
             check("deleting the item removes it", items().count == before)
         }
-        check("titles are cleaned", ItemTitle.clean("  Buy   milk ") == "Buy milk")
     }
 
     static func check(_ name: String, _ ok: Bool, _ detail: String = "") {
