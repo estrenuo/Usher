@@ -1,3 +1,4 @@
+import ServiceManagement
 import SwiftUI
 
 /// The Settings window (Command-Comma). One tab per topic, at most about
@@ -40,8 +41,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .general: "General"
-        case .appearance: "Appearance"
+        case .general: String(localized: "General")
+        case .appearance: String(localized: "Appearance")
         }
     }
 
@@ -54,11 +55,29 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 }
 
 struct GeneralSettings: View {
-    @AppStorage("confirmDelete") private var confirmDelete = true
+    @AppStorage(StatusMenu.visibleKey) private var showsMenuBarIcon = true
+    @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var loginProblem: String?
 
     var body: some View {
-        Section("Items") {
-            Toggle("Ask before deleting items", isOn: $confirmDelete)
+        Section {
+            Toggle("Open Usher at login", isOn: Binding(get: { opensAtLogin }, set: setLogin))
+            Toggle("Show Usher in the menu bar", isOn: $showsMenuBarIcon)
+        } footer: {
+            Text(loginProblem ?? String(localized: "Usher sorts files as long as it is open, also without a window. Quitting stops it."))
+                .foregroundStyle(.secondary)
         }
+        .controlSize(.mini)
+    }
+
+    private func setLogin(_ on: Bool) {
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            loginProblem = SMAppService.mainApp.status == .requiresApproval
+                ? String(localized: "Allow Usher in System Settings > General > Login Items.") : nil
+        } catch {
+            loginProblem = error.localizedDescription
+        }
+        opensAtLogin = SMAppService.mainApp.status == .enabled
     }
 }

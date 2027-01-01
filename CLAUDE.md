@@ -1,7 +1,33 @@
 # Usher
 
-A native macOS app in SwiftUI. It runs on this Mac only, with a local
-SwiftData database and no server.
+A native macOS app in SwiftUI that watches folders and sorts files by rules.
+Local SwiftData database, no server. The repository is public: no names, paths
+or file names of real people or companies in code, samples, docs or commits.
+No AI attribution in commit messages.
+
+## How it works
+
+`Watcher` (app) hears changes through FSEvents, and asks `Sorter` (kit, an
+actor) for a round over the folder. `Sorter.process` takes each file past the
+rules; `Performer` does the work and returns `Step`s; `Watcher` writes them to
+an `ActivityEntry`, and `Undo` reverses them.
+
+Keep these true:
+
+- **Never lose a file.** No overwriting (`renamex_np` with `RENAME_EXCL`), no
+  deleting, only the Trash. A missing destination folder is an error.
+- **Preview and real run share one path.** `Performer(isRehearsal: true)` only
+  remembers the names it would take. Never write a second implementation.
+- **A rule gets a file once.** The history is file id to rule ids, from the
+  activity log. It includes undone and unchecked files. An edit that changes
+  what a rule does gives it a new id (`Rule.replacing`).
+- **File ids.** `FileFacts.track` sets `UF_TRACKED`, so macOS gives the file a
+  document number that survives saving by replacement. The inode does not.
+- **A rule that may not act still claims the file.** When a higher rule matches
+  but is not for older files, or cannot be decided (text not readable), lower
+  rules do not get the file.
+- **One queue.** Rounds, applying a preview and undo all go through
+  `Watcher.enqueue`, so the history is never out of date.
 
 ## Layout
 
@@ -10,18 +36,29 @@ SwiftData database and no server.
 - `Package.swift` a Swift package. There is no Xcode project.
 - `build.sh` builds, signs, and installs `~/Applications/Usher.app`.
 - `Icon/AppIcon.icon` the app icon, an Icon Composer file (JSON plus SVG layers). `build.sh` compiles it with `tools/make_icon.sh`; `tools/icon_review.sh` renders every look into one PNG.
-- `docs/` the brief, the screen index, and the user stories, when they exist.
+- `Localization/` Dutch texts; the English text in the code is the key. `build.sh` copies it into the app.
+- `docs/` the brief and the user stories.
+
+## Stories
+
+- `docs/STORIES.md` is the only place for what has to be built and how far it is. There is no TODO or backlog file next to it; the brief says what is wanted, never the status.
+- Status follows `main`: `done` means the code is on `main`; `doing` means part of it is built, or it sits on a branch that is not merged yet; `todo` means nothing is built.
+- Change `Status:` in the same commit as the code.
+- A new wish or bug first gets a story or an acceptance line, then gets built.
 
 ## Build and check
 
 - Build and install: `./build.sh`. Add `--open` to restart the app with the new build. The build shows warnings; fix them.
 - Unit tests: `swift test --scratch-path ~/Library/Developer/Usher/test-build`.
-- Self-test (the app's real functions on a /tmp store): `tools/selftest.sh`. Exit 0 when every check passes. Add a check for every story with logic in `SelfTest.swift`, in a group (`SelfTest.groups`). `tools/selftest.sh basics` runs only those groups; a wrong name prints the list. A run that hangs is killed after 300 s.
+- Self-test (the app's real functions on a /tmp store): `tools/selftest.sh`. Exit 0 when every check passes. Add a check for every story with logic in `SelfTest.swift`, in a group (`SelfTest.groups`). `tools/selftest.sh sorting` runs only those groups; a wrong name prints the list. A run that hangs is killed after 120 s.
 - Snapshots with sample data: `tools/snap.sh`.
-  It writes `/tmp/Usher-shots/<page>-light.png` and `-dark.png` for every sidebar page, and `settings-<tab>-light.png` and `-dark.png` for every Settings tab, then quits. `APP_SNAPSHOT_PAGES=all,settings tools/snap.sh` limits the pages.
+  It writes `/tmp/Usher-shots/<page>-light.png` and `-dark.png` for every page and sheet, and `settings-<tab>-light.png` and `-dark.png` for every Settings tab, then quits. `APP_SNAPSHOT_PAGES=folder,settings tools/snap.sh` limits the pages.
   For a panel, sheet, or popover, add a capture to `Snapshot.swift` like the Settings loop.
 - Snapshots, seed data, and the self-test refuse to run without `APP_STORE` in /tmp.
 - Never test against the real database in `~/Library/Application Support/Usher/`.
+- Dutch: `python3 tools/check-strings.py` prints PASS when every text has a translation. `tools/snap.sh -AppleLanguages '(nl)'` makes the snapshots in Dutch.
+- Behind a locked screen snapshots are drawn without sidebars and glass. That does not count as reviewed.
+- Rights: an app started from a terminal borrows the terminal's access to folders. To test with Usher's own rights, start the self-test with `open -n -W --env APP_STORE=/tmp/Usher-self.store --stdout <file> ~/Applications/Usher.app --args -AppleLanguages '(en)' --selftest`. Put `--selftest` last, or no window opens.
 - Grid checks: `tools/grid-lint.sh` and `swift tools/check-layout.swift /tmp/Usher-shots/*-layout.json`. Both print PASS.
 
 ### How often to run what

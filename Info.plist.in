@@ -12,6 +12,13 @@
 <key>CFBundleVersion</key><string>__BUILD__</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleLocalizations</key><array><string>en</string><string>nl</string></array>
+<key>NSDownloadsFolderUsageDescription</key><string>Usher sorts the files in this folder by your rules.</string>
+<key>NSDesktopFolderUsageDescription</key><string>Usher sorts the files in this folder by your rules.</string>
+<key>NSDocumentsFolderUsageDescription</key><string>Usher sorts the files in this folder by your rules.</string>
+<key>NSRemovableVolumesUsageDescription</key><string>Usher moves files to and from this disk by your rules.</string>
+<key>NSNetworkVolumesUsageDescription</key><string>Usher moves files to and from this disk by your rules.</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict></plist>

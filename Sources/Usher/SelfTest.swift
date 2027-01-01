@@ -22,7 +22,11 @@ enum SelfTest {
 
     /// The check groups in run order, by the short name APP_SELFTEST_ONLY takes.
     static let groups: [(name: String, run: @MainActor (AppModel) async -> Void)] = [
-        ("basics", { await checkBasics(model: $0) }),
+        ("folders", { await checkFolders(model: $0) }),
+        ("sorting", { await checkSorting(model: $0) }),
+        ("preview", { await checkPreview(model: $0) }),
+        ("window", { await checkWindow(model: $0) }),
+        ("words", { _ in checkWords() }),
     ]
 
     static func runIfRequested(model: AppModel) {
@@ -97,25 +101,6 @@ enum SelfTest {
     /// True while the login window covers the screen.
     private static var screenIsLocked: Bool {
         (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool == true
-    }
-
-    private static func checkBasics(model: AppModel) async {
-        let context = model.container.mainContext
-        func items() -> [Item] { (try? context.fetch(FetchDescriptor<Item>())) ?? [] }
-
-        let before = items().count
-        model.addItem()
-        check("New Item adds one item", items().count == before + 1)
-        check("the new item is selected", model.selection != nil)
-
-        if let item = items().first(where: { $0.id == model.selection }) {
-            item.isStarred.toggle()
-            check("starring an item marks it starred", item.isStarred)
-            context.delete(item)
-            try? context.save()
-            check("deleting the item removes it", items().count == before)
-        }
-        check("titles are cleaned", ItemTitle.clean("  Buy   milk ") == "Buy milk")
     }
 
     static func check(_ name: String, _ ok: Bool, _ detail: String = "") {
