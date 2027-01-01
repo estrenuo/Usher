@@ -227,5 +227,22 @@
 "Teal" = "Blauwgroen";
 "Graphite" = "Grafiet";
 
+/* Claude */
+"Claude Code" = "Claude Code";
+"Ready" = "Klaar";
+"Not installed" = "Niet geïnstalleerd";
+"Too old" = "Te oud";
+"Signed out" = "Niet ingelogd";
+"Signed in without a plan" = "Ingelogd zonder abonnement";
+"Usher cannot find the claude command. Install Claude Code and sign in. Rules that do not ask Claude work without it." = "Usher kan de opdracht claude niet vinden. Installeer Claude Code en log in. Regels die Claude niets vragen werken ook zonder.";
+"This version of Claude Code misses options Usher needs. Update it in Terminal:" = "Deze versie van Claude Code mist opties die Usher nodig heeft. Werk hem bij in Terminal:";
+"Sign in with your Claude plan in Terminal:" = "Log in met je Claude-abonnement in Terminal:";
+"Claude Code uses an API key or another service, which is billed apart from a plan. Sign in with your Claude plan in Terminal:" = "Claude Code gebruikt een API-sleutel of een andere dienst, die apart wordt afgerekend. Log in met je Claude-abonnement in Terminal:";
+"Copy" = "Kopieer";
+"Copy the command" = "Kopieer de opdracht";
+"How to Install Claude Code" = "Zo installeer je Claude Code";
+"Check Again" = "Controleer opnieuw";
+"Usher runs your own Claude Code with your own plan, and is meant for your own use. It never sees or keeps your login. What you ask counts toward the limits of your plan." = "Usher gebruikt je eigen Claude Code met je eigen abonnement, en is bedoeld voor eigen gebruik. Je login ziet of bewaart Usher nooit. Wat je vraagt telt mee voor de limieten van je abonnement.";
+
 /* The same in both languages */
 "Usher" = "Usher";

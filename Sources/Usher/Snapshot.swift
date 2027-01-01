@@ -88,18 +88,23 @@ enum Snapshot {
         let size = window.contentView?.bounds.size ?? .zero
         GridProbes.shared.write(to: path.replacingOccurrences(of: ".png", with: "-layout.json"), window: size)
         try? FileManager.default.removeItem(atPath: path)
-        // The first capture of a run sometimes misses the window. Try three times.
-        for _ in 1...3 where !screenIsLocked {
+        // The first capture of a run sometimes misses the window, and Stage Manager
+        // hands out a small thumbnail while another app is in front. Try six times.
+        let width = Int(window.frame.width * window.backingScaleFactor)
+        for attempt in 1...6 where !screenIsLocked {
             let shot = Process()
             shot.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
             shot.arguments = ["-x", "-o", "-l", String(window.windowNumber), path]
             try? shot.run()
             shot.waitUntilExit()
-            if FileManager.default.fileExists(atPath: path) {
-                print("SNAPSHOT \(path)")
+            let image = NSImageRep(contentsOfFile: path)
+            if let image, image.pixelsWide == width || attempt == 6 {
+                print("SNAPSHOT \(path)\(image.pixelsWide == width ? "" : " (a thumbnail: keep Usher in front and take it again)")")
                 return
             }
-            Thread.sleep(forTimeInterval: 0.5)
+            NSApp.activate()
+            window.makeKeyAndOrderFront(nil)
+            Thread.sleep(forTimeInterval: 0.6)
         }
         guard let view = window.contentView?.superview ?? window.contentView,
               let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }

@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
-calls = (r'String\(localized:|(?:Text|Button|Toggle|Label|LabeledContent|Section|TextField|Picker|ContentUnavailableView|'
+calls = (r'String\(localized:|(?:Text|Button|Toggle|Label|LabeledContent|Section|TextField|Picker|Link|ContentUnavailableView|'
          r'CommandMenu|ProgressView|RemoveButton|alert|confirmationDialog|navigationTitle|help|sidebarRow|task)\(|prompt:|label:|tag:')
 start = re.compile(r'(?:' + calls + r')\s*"')
 # Text(a ? "x" : "y") and Button(a ? "x" : "y", ...)

@@ -25,6 +25,7 @@ final class AppModel {
 
     let container: ModelContainer
     let watcher: Watcher
+    let claude = ClaudeDesk()
     var page: Page? = .activity { didSet { selectedRule = nil; syncMenus() } }
     var selectedRule: UUID? { didSet { syncMenus() } }
     var selectedEntry: UUID? { didSet { syncMenus() } }

@@ -9,7 +9,7 @@
 | Milestone | done | doing | todo |
 |---|---|---|---|
 | M1 Local rules | 10 | 0 | 0 |
-| M2 Claude | 0 | 0 | 8 |
+| M2 Claude | 0 | 1 | 7 |
 | M3 More reach | 0 | 0 | 6 |
 
 ## M1 Local rules
@@ -126,9 +126,12 @@ Done when a scanned invoice is named and filed by a rule written in one sentence
 ### S-020 See whether Claude is ready
 As the user, I see if the `claude` command is installed and signed in, and what to do if not.
 Acceptance:
-- [unit] Missing, signed out and ready are told apart.
-Status: todo
-Source: BRIEF Claude
+- [unit] Missing, signed out and ready are told apart, and so are a command that is too old and a login that is billed apart from a plan.
+- [unit] No API key or other Claude setting from the environment reaches the command.
+- [snap] Settings > Claude shows the state and what to do about it.
+Screens: settings-claude
+Status: doing
+Source: BRIEF Claude; built, not merged: UsherKit/ClaudeCommand.swift, ClaudeSettings; ClaudeCommandTests
 
 ### S-021 Choose per folder what Claude may see
 As the user, I pick nothing, name and metadata, or contents too.

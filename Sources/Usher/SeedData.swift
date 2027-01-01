@@ -53,6 +53,7 @@ enum SeedData {
         add("sunset.jpg", 1, [], to: root.appending(path: "Downloads/sunset.jpg").path, hours: 3, status: .failed, problem: .folderMissing("/Volumes/Photos"))
         add("Editor 9.dmg", 2, [.trashed(from: old, to: "/tmp/Usher-sample/Trash/Editor 9.dmg")], to: "/tmp/Usher-sample/Trash/Editor 9.dmg", hours: 27)
         add("cat.png", 1, [.moved(from: old, to: "\(pictures)/cat.png", madeFolders: [])], to: root.appending(path: "Downloads/cat.png").path, hours: 50, status: .undone)
+        model.claude.pretend(.ready)
         model.save()
         model.page = .folder(downloads.uid)
     }
