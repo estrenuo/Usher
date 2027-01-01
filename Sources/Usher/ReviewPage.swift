@@ -3,11 +3,13 @@ import SwiftUI
 import UsherKit
 
 private let reviewState = ClaudeItem.State.review.rawValue
+private let waitingState = ClaudeItem.State.waiting.rawValue
 
-/// The files Claude was not sure about.
+/// The files Claude was not sure about, and those it has yet to look at.
 struct ReviewPage: View {
     @Environment(AppModel.self) private var model
     @Query(filter: #Predicate<ClaudeItem> { $0.stateName == reviewState }, sort: \ClaudeItem.date) private var open: [ClaudeItem]
+    @Query(filter: #Predicate<ClaudeItem> { $0.stateName == waitingState }, sort: \ClaudeItem.date) private var waiting: [ClaudeItem]
 
     var body: some View {
         @Bindable var model = model
@@ -21,9 +23,32 @@ struct ReviewPage: View {
                     }
                 }
             }
+            if !waiting.isEmpty {
+                Section("Waiting for Claude") {
+                    if let wait = model.claude.gate.wait() {
+                        HStack(alignment: .top, spacing: Space.md) {
+                            Label(wait.reason.text, systemImage: "pause.circle")
+                                .font(.callout)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                            if wait.reason != .maximum {
+                                Button("Try Now") { model.claude.retry() }
+                                    .help("Ask Claude again about the files that wait (Option-Command-R)")
+                            }
+                        }
+                        .foregroundStyle(.secondary)
+                        .selectionDisabled()
+                    }
+                    ForEach(waiting, id: \.uid) { item in
+                        ItemRow(item: item, symbol: model.claude.busy == item.uid ? "sparkles" : "clock", caption: item.ruleName)
+                            .tag(item.uid)
+                            .contextMenu { Button("Show in Finder") { AppModel.reveal(item.path) } }
+                    }
+                }
+            }
         }
         .overlay {
-            if open.isEmpty {
+            if open.isEmpty, waiting.isEmpty {
                 ContentUnavailableView("Nothing to Review", systemImage: "checkmark.circle",
                                        description: Text("When Claude is not sure about a file, it stays where it is and shows up here."))
             }
@@ -93,7 +118,7 @@ struct ReviewDetail: View {
                 ForEach((item.answer?.verdicts ?? [:]).sorted { $0.key < $1.key }, id: \.key) { question, verdict in
                     LabeledContent("“\(question)”", value: verdict.title) // strings: ok the user's own words
                 }
-                Text(item.answer?.words ?? "")
+                Text(item.answer?.words ?? String(localized: "Claude has not looked at this file yet. You can wait, or decide yourself."))
                     .foregroundStyle(.secondary)
             }
             if !model.currentItemRule.details.isEmpty {

@@ -6,6 +6,8 @@ import UsherKit
 struct ClaudeSettings: View {
     @Environment(AppModel.self) private var model
 
+    private var maximum: Binding<Int> { Binding(get: { model.claude.maximum }, set: { model.claude.maximum = $0 }) }
+
     var body: some View {
         let claude = model.claude
         Section {
@@ -44,6 +46,22 @@ struct ClaudeSettings: View {
                 .foregroundStyle(.secondary)
         }
         .task { await claude.refresh() }
+        Section {
+            LabeledContent("Files a day, at most") {
+                HStack(spacing: Space.sm) {
+                    TextField("Files a day, at most", value: maximum, format: .number)
+                        .labelsHidden()
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 64)
+                    Stepper("Files a day, at most", value: maximum, in: 0...10_000, step: 10)
+                        .labelsHidden()
+                }
+            }
+            LabeledContent("Looked at today", value: claude.gate.used(), format: .number)
+        } footer: {
+            Text("Files over the maximum stay where they are and wait until the next day. So do files that come in when your plan has no room left or Claude cannot be reached.")
+                .foregroundStyle(.secondary)
+        }
     }
 }
 

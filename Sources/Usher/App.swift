@@ -51,6 +51,9 @@ struct UsherApp: App {
                 Button("Leave It Alone") { model.rejectItem() }
                     .keyboardShortcut(.return, modifiers: [.command, .option])
                     .disabled(!menu.hasItem)
+                Divider()
+                Button("Ask Claude Again Now") { model.claude.retry() }
+                    .keyboardShortcut("r", modifiers: [.command, .option])
             }
             CommandMenu("Rules") {
                 Button("Edit Rule…") { if let folder = model.currentFolder, let rule = model.currentRule { model.editRule(rule, in: folder) } }

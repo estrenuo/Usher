@@ -193,8 +193,12 @@ As the user, I set a daily maximum; files over it wait.
 Acceptance:
 - [unit] A file over the maximum waits and is asked again the next day.
 - [unit] Out of quota and offline both put the file in the queue.
-Status: todo
-Source: interview
+- [self] A waiting file stays where it is, no lower rule takes it, and it is sorted once Claude can be asked.
+- [self] I can decide on a waiting file without Claude.
+Screens: review-waiting, settings-claude
+UX: The queue is a second part of the To Review page, with the reason it waits. The maximum is in Settings > Claude.
+Status: doing
+Source: interview; built, not merged: UsherKit/ClaudeGate.swift, ClaudeDesk, ReviewPage, ClaudeSettings; ClaudeGateTests, SelfTest checkQueue
 
 ### S-027 Read scans and screenshots
 As the user, I use text in images, read on my Mac.

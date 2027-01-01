@@ -111,6 +111,49 @@ extension SelfTest {
         fake.end()
     }
 
+    static func checkQueue(model: AppModel) async {
+        guard let bench = Bench(model) else { return check("a folder can be added", false) }
+        let fake = FakeClaude(), claude = model.claude, before = claude.command
+        claude.command = fake.command
+        let rule = askingRule(bench)
+        bench.folder.rules = [rule, Rule(name: "Rest", isOn: true, conditions: [Condition(.fileExtension, .equals, text: "txt")], actions: [Action(.trash)])]
+        model.save()
+        model.turnOn(rule, in: bench.folder.uid, for: .onlyNewFiles)
+        try? await Task.sleep(for: .seconds(1.1))
+
+        for (name, trouble) in [("offline", "API Error: Connection refused"), ("out of room", "You've hit your session limit")] {
+            fake.fails(trouble)
+            let calls = fake.calls
+            bench.write("usher \(name).txt")
+            _ = await wait { fake.calls > calls }
+            bench.write("usher \(name) 2.txt")
+            try? await Task.sleep(for: .seconds(3.5))
+            check("\(name): both files wait, and Claude is not asked again", claude.items(.waiting).count == 2 && fake.calls == calls + 1
+                  && bench.has("in/usher \(name).txt") && bench.has("in/usher \(name) 2.txt"), "\(claude.items(.waiting).count) wait, \(fake.calls - calls) calls")
+            fake.answers(form("yes"))
+            claude.retry()
+            check("\(name): later they are sorted", await wait { bench.has("out/Northwind/usher \(name).txt") && bench.has("out/Northwind/usher \(name) 2.txt") })
+        }
+
+        let usual = claude.maximum, calls = fake.calls
+        claude.maximum = claude.gate.used() + 1
+        for index in 1...3 { bench.write("usher many \(index).txt") }
+        _ = await wait { bench.has("out/Northwind/usher many 1.txt") }
+        try? await Task.sleep(for: .seconds(1))
+        check("over the daily maximum files wait", fake.calls == calls + 1 && claude.items(.waiting).count == 2 && claude.gate.wait()?.reason == .maximum)
+        model.page = .review
+        model.selectedItem = claude.items(.waiting).first { $0.fileName == "usher many 3.txt" }?.uid
+        model.itemDetails[.sender] = "Fabrikam"
+        model.approveItem()
+        check("a waiting file can be decided without Claude", await wait { bench.has("out/Fabrikam/usher many 3.txt") } && fake.calls == calls + 1)
+        claude.maximum = usual
+        check("with a higher maximum the rest follows", await wait { bench.has("out/Northwind/usher many 2.txt") })
+
+        claude.command = before
+        bench.end()
+        fake.end()
+    }
+
     static func checkReview(model: AppModel) async {
         guard let bench = Bench(model) else { return check("a folder can be added", false) }
         let fake = FakeClaude(), claude = model.claude, before = claude.command

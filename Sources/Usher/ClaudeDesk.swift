@@ -75,6 +75,8 @@ final class ClaudeDesk {
         gate = ClaudeGate(used: used)
     }
 
+    func pretend(_ trouble: ClaudeTrouble) { _ = gate.note(trouble) }
+
     var maximum: Int {
         get { gate.maximum }
         set { gate.maximum = max(0, newValue); work() }
@@ -163,7 +165,7 @@ final class ClaudeDesk {
     /// Off the list. What Claude said about it stays known.
     func close(_ item: ClaudeItem) {
         unlist(item)
-        item.state = .known
+        if item.answer == nil { context.delete(item) } else { item.state = .known }
         try? context.save()
     }
 

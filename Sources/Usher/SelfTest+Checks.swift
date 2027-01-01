@@ -161,7 +161,7 @@ extension SelfTest {
 
     /// Every word of a rule has a Dutch text. Words that are the same in both languages are listed.
     static func checkWords() {
-        let same: Set<String> = ["PDF", "Document", "Spreadsheet", "Audio", "Video", "Tags", "is"]
+        let same: Set<String> = ["Claude", "PDF", "Document", "Spreadsheet", "Audio", "Video", "Tags", "is"]
         guard let path = Bundle.main.path(forResource: "nl", ofType: "lproj"), let dutch = Bundle(path: path) else {
             return check("the Dutch texts are in the app", false)
         }

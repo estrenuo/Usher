@@ -55,7 +55,7 @@ enum SeedData {
         add("sunset.jpg", 1, [], to: root.appending(path: "Downloads/sunset.jpg").path, hours: 3, status: .failed, problem: .folderMissing("/Volumes/Photos"))
         add("Editor 9.dmg", 2, [.trashed(from: old, to: "/tmp/Usher-sample/Trash/Editor 9.dmg")], to: "/tmp/Usher-sample/Trash/Editor 9.dmg", hours: 27)
         add("cat.png", 1, [.moved(from: old, to: "\(pictures)/cat.png", madeFolders: [])], to: root.appending(path: "Downloads/cat.png").path, hours: 50, status: .undone)
-        model.claude.pretend(.ready)
+        model.claude.pretend(.ready, used: 12)
         let contracts = downloads.rules[3]
         func ask(_ name: String, _ answer: ClaudeAnswer?) {
             let item = ClaudeItem(folderID: downloads.uid, ruleID: contracts.id, ruleName: contracts.name, fileID: UUID().uuidString)
@@ -68,6 +68,9 @@ enum SeedData {
         ask("Boarding pass.pdf", ClaudeAnswer(verdicts: ["a signed contract": .unsure], details: [.sender: "Northwind", .documentDate: "2026-12-29"],
                                               asked: contracts.details, isSureOfDetails: false, reason: "The name says boarding pass, but it mentions an agreement."))
         ask("invoice_march.pdf", .unsure(of: ClaudeNeed(questions: ["a signed contract"], details: contracts.details)))
+        ask("scan_0042.pdf", nil)
+        ask("Agreement draft.pdf", nil)
+        model.claude.pretend(.limitReached)
         model.save()
         model.page = .folder(downloads.uid)
     }
@@ -92,6 +95,7 @@ enum SeedData {
                 model.itemDetails[.subject] = "Flight to Lisbon"
             }),
             ("review-open", { model.page = .review; model.selectedItem = model.claude.items(.review).last?.uid }),
+            ("review-waiting", { model.page = .review; model.selectedItem = model.claude.items(.waiting).first?.uid }),
             ("editor", { model.page = .folder(first.uid); model.editRule(rule, in: first) }),
             ("editor-new", { model.page = .folder(first.uid); model.newRule() }),
             ("editor-claude", { model.page = .folder(first.uid); model.editRule(first.rules[3], in: first) }),

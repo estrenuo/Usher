@@ -232,8 +232,8 @@ final class AppModel {
 
     var currentItem: ClaudeItem? {
         guard page == .review, let id = selectedItem else { return nil }
-        let review = ClaudeItem.State.review.rawValue
-        return (try? context.fetch(FetchDescriptor<ClaudeItem>(predicate: #Predicate { $0.uid == id && $0.stateName == review })))?.first
+        let known = ClaudeItem.State.known.rawValue
+        return (try? context.fetch(FetchDescriptor<ClaudeItem>(predicate: #Predicate { $0.uid == id && $0.stateName != known })))?.first
     }
 
     /// The rule of that file. An empty one when it is gone.

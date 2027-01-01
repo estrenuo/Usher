@@ -315,5 +315,17 @@
 "Do this with the file (Command-Return)" = "Doe dit met het bestand (Command-Return)";
 "The file stays where it is, and this rule does not get it again (Option-Command-Return)" = "Het bestand blijft staan en deze regel krijgt het niet opnieuw (Option-Command-Return)";
 
+/* The queue */
+"Waiting for Claude" = "Wacht op Claude";
+"Try Now" = "Probeer nu";
+"Ask Claude again about the files that wait (Option-Command-R)" = "Vraag Claude opnieuw naar de wachtende bestanden (Option-Command-R)";
+"Ask Claude Again Now" = "Vraag Claude nu opnieuw";
+"Claude has not looked at this file yet. You can wait, or decide yourself." = "Claude heeft dit bestand nog niet bekeken. Wacht af of beslis zelf.";
+"1 file waits for Claude" = "1 bestand wacht op Claude";
+"%lld files wait for Claude" = "%lld bestanden wachten op Claude";
+"Files a day, at most" = "Hoogstens per dag";
+"Looked at today" = "Vandaag bekeken";
+"Files over the maximum stay where they are and wait until the next day. So do files that come in when your plan has no room left or Claude cannot be reached." = "Bestanden boven het maximum blijven staan en wachten tot de volgende dag. Is de limiet van je abonnement bereikt of is Claude onbereikbaar, dan wachten nieuwe bestanden ook.";
+
 /* The same in both languages */
 "Usher" = "Usher";

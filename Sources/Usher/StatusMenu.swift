@@ -58,6 +58,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         if waiting > 0 {
             menu.addItem(button(waiting == 1 ? String(localized: "1 file to review…") : String(localized: "\(waiting) files to review…"), #selector(review)))
         }
+        let queued = model.claude.items(.waiting).count
+        if queued > 0, let wait = model.claude.gate.wait() {
+            menu.addItem(text(queued == 1 ? String(localized: "1 file waits for Claude") : String(localized: "\(queued) files wait for Claude")))
+            menu.items.last?.subtitle = wait.reason.text
+        }
         menu.addItem(.separator())
         let recent = latest()
         if !recent.isEmpty {
