@@ -12,6 +12,8 @@ struct PreviewSheet: View {
     @State private var unchecked: Set<String> = []
 
     private var ready: [Outcome] { (outcomes ?? []).filter { outcome in outcome.undecided == nil && outcome.runs.allSatisfy { $0.problem == nil } } }
+    /// The folder was read and no file matches, so there is nothing to uncheck or apply.
+    private var nothingMatches: Bool { outcomes?.isEmpty == true }
     private var chosen: [Outcome] { ready.filter { !unchecked.contains($0.id) } }
 
     var body: some View {
@@ -19,8 +21,14 @@ struct PreviewSheet: View {
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text("Preview of “\(rule.name)”")
                     .font(.headline)
-                Text("Nothing has been changed yet. Uncheck a file to leave it alone.")
-                    .foregroundStyle(.secondary)
+                Group {
+                    if nothingMatches || problem != nil {
+                        Text("Nothing has been changed yet.")
+                    } else {
+                        Text("Nothing has been changed yet. Uncheck a file to leave it alone.")
+                    }
+                }
+                .foregroundStyle(.secondary)
             }
             .padding(Space.margin)
             Divider()
@@ -32,14 +40,20 @@ struct PreviewSheet: View {
                 Spacer()
                 Button(rule.isOn ? "Close" : "Leave Rule Off", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Only New Files") { finish(.onlyNewFiles) }
-                    .help("Turns the rule on for files that arrive from now on")
-                Button(rule.isOn ? "Apply" : "Turn On and Apply") {
-                    let skipped = (outcomes ?? []).filter { unchecked.contains($0.id) }.map(\.original)
-                    finish(.allFiles(chosen: Set(chosen.map(\.id)), leaveAlone: skipped))
+                if !nothingMatches {
+                    Button("Only New Files") { finish(.onlyNewFiles) }
+                        .help("Turns the rule on for files that arrive from now on")
+                    Button(rule.isOn ? "Apply" : "Turn On and Apply") {
+                        let skipped = (outcomes ?? []).filter { unchecked.contains($0.id) }.map(\.original)
+                        finish(.allFiles(chosen: Set(chosen.map(\.id)), leaveAlone: skipped))
+                    }
+                    .keyboardShortcut(.defaultAction)
+                    .help("Turns the rule on and applies it to the checked files")
+                } else if !rule.isOn {
+                    Button("Turn On") { finish(.allFiles(chosen: [], leaveAlone: [])) }
+                        .keyboardShortcut(.defaultAction)
+                        .help("Turns the rule on for all files, also the ones that are here now")
                 }
-                .keyboardShortcut(.defaultAction)
-                .help("Turns the rule on and applies it to the checked files")
             }
             .disabled(outcomes == nil && problem == nil)
             .padding(Space.margin)
@@ -57,7 +71,9 @@ struct PreviewSheet: View {
             ContentUnavailableView("Cannot Read the Folder", systemImage: "exclamationmark.triangle", description: Text(problem.text))
         } else if let outcomes {
             if outcomes.isEmpty {
-                ContentUnavailableView("No Files Match Now", systemImage: "checkmark.circle", description: Text("Turn the rule on and it waits for files that do."))
+                ContentUnavailableView("No Files Match Now", systemImage: "checkmark.circle", description: rule.isOn
+                    ? Text("The rule is on and waits for files that do.")
+                    : Text("Turn the rule on and it waits for files that do. That includes files that are here now and match later."))
             } else {
                 List(outcomes) { outcome in
                     PreviewRow(outcome: outcome, isOn: Binding(get: { !unchecked.contains(outcome.id) }, set: { isOn in

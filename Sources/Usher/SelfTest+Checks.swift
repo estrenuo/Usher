@@ -123,6 +123,21 @@ extension SelfTest {
         model.sheet = nil
         try? await Task.sleep(for: .seconds(1))
         bench.end()
+        await checkEmptyPreview(model: model)
+    }
+
+    /// What the Turn On button does when the preview has no files.
+    private static func checkEmptyPreview(model: AppModel) async {
+        guard let bench = Bench(model) else { return check("a folder can be added", false) }
+        bench.write("here.md")
+        let outcomes = try? await model.watcher.preview(bench.rule, in: bench.folder.plan)
+        check("the preview is empty when no file matches", outcomes?.isEmpty == true)
+        model.turnOn(bench.rule, in: bench.folder.uid, for: .allFiles(chosen: [], leaveAlone: []))
+        try? await Task.sleep(for: .seconds(3))
+        check("turned on without files, the rule leaves the others alone", bench.has("in/here.md"))
+        try? FileManager.default.moveItem(at: bench.root.appending(path: "in/here.md"), to: bench.root.appending(path: "in/here.txt"))
+        check("and takes a file that matches later", await wait { bench.has("out/here.txt") })
+        bench.end()
     }
 
     static func checkWindow(model: AppModel) async {

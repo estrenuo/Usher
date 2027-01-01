@@ -49,13 +49,15 @@ Source: BRIEF Main jobs 1; UsherKit/Performer.swift, Pattern.swift; PerformerTes
 
 ### S-004 See what a rule would do before it does it
 As the user, I get a list of files with their new name and place before a rule is turned on.
-Screens: preview
+Screens: preview, preview-empty, preview-empty-on
 Depends: S-002, S-003
 Acceptance:
 - [self] The preview changes no file.
 - [self] The preview and the real run give the same result.
 - [self] "Only New Files" leaves every existing file alone.
 - [self] A file I uncheck is left alone afterwards too.
+- [self] Turned on while no file matches, the rule also takes a file that was already there once it matches.
+- [snap] With no matching file there is nothing to uncheck or apply: one button turns the rule on, and a rule that is on only has Close.
 UX: Turning on a rule, or saving one that is on, always passes through this list.
 Status: done
 Source: interview; PreviewSheet, Sorter.preview; SorterTests, SelfTest checkPreview

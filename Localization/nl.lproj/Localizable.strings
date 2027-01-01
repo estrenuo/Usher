@@ -156,17 +156,21 @@
 /* Preview */
 "Preview of “%@”" = "Voorvertoning van ‘%@’";
 "Nothing has been changed yet. Uncheck a file to leave it alone." = "Er is nog niets veranderd. Vink een bestand uit om het met rust te laten.";
+"Nothing has been changed yet." = "Er is nog niets veranderd.";
 "%lld of %lld files" = "%lld van %lld bestanden";
 "Close" = "Sluit";
 "Leave Rule Off" = "Laat regel uit";
 "Only New Files" = "Alleen nieuwe bestanden";
 "Turns the rule on for files that arrive from now on" = "Zet de regel aan voor bestanden die vanaf nu binnenkomen";
 "Apply" = "Pas toe";
+"Turn On" = "Zet aan";
+"Turns the rule on for all files, also the ones that are here now" = "Zet de regel aan voor alle bestanden, ook die er nu al staan";
 "Turn On and Apply" = "Zet aan en pas toe";
 "Turns the rule on and applies it to the checked files" = "Zet de regel aan en past hem toe op de aangevinkte bestanden";
 "Cannot Read the Folder" = "Kan de map niet lezen";
 "No Files Match Now" = "Nu past geen enkel bestand";
-"Turn the rule on and it waits for files that do." = "Zet de regel aan, dan wacht hij op bestanden die wel passen.";
+"The rule is on and waits for files that do." = "De regel staat aan en wacht op bestanden die wel passen.";
+"Turn the rule on and it waits for files that do. That includes files that are here now and match later." = "Zet de regel aan, dan wacht hij op bestanden die wel passen. Ook bestanden die er nu al staan en later passen, tellen mee.";
 "Looking at the files…" = "Bestanden bekijken…";
 "The text in this file cannot be read now, so it is left alone." = "De tekst in dit bestand is nu niet te lezen, dus het blijft met rust.";
 "Nothing to change" = "Niets te veranderen";

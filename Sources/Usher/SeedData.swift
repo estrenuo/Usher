@@ -75,6 +75,12 @@ enum SeedData {
             ("editor-new", { model.page = .folder(first.uid); model.newRule() }),
             ("preview", { model.page = .folder(first.uid); model.showPreview(of: rule, in: first.uid) }),
             ("preview-empty", { model.page = .folder(first.uid); model.showPreview(of: first.rules[2], in: first.uid) }),
+            ("preview-empty-on", {
+                var rule = first.rules[2]
+                rule.isOn = true
+                model.page = .folder(first.uid)
+                model.showPreview(of: rule, in: first.uid)
+            }),
         ]
     }
 }
