@@ -9,7 +9,7 @@
 | Milestone | done | doing | todo |
 |---|---|---|---|
 | M1 Local rules | 10 | 0 | 0 |
-| M2 Claude | 0 | 2 | 6 |
+| M2 Claude | 0 | 3 | 5 |
 | M3 More reach | 0 | 0 | 6 |
 
 ## M1 Local rules
@@ -148,8 +148,12 @@ As the user, I type a sentence and get a rule I can read and change.
 Acceptance:
 - [unit] An answer with unknown fields or actions is refused.
 - [self] A drafted rule is off until I turn it on through the preview.
-Status: todo
-Source: BRIEF Claude
+- [unit] A folder in the sentence is filled in only when it is on this Mac; otherwise I choose it.
+- [unit] Claude gets the sentence and nothing about my files or folders.
+Screens: describe, editor-drafted
+UX: The sentence opens the normal rule editor, filled in. One more sheet, no second kind of rule.
+Status: doing
+Source: BRIEF Claude; built, not merged: UsherKit/RuleDraft.swift, DescribeSheet; RuleDraftTests, SelfTest checkDescribe
 
 ### S-023 Let a rule ask Claude a question about a file
 As the user, I add the condition "Claude says yes to ...".

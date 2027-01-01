@@ -12,12 +12,14 @@ enum Page: Hashable {
 @Observable
 final class AppModel {
     enum Sheet: Identifiable {
-        case editor(folder: UUID, rule: Rule, isNew: Bool)
+        case describe(folder: UUID)
+        case editor(folder: UUID, rule: Rule, isNew: Bool, note: String? = nil)
         case preview(folder: UUID, rule: Rule)
 
         var id: String {
             switch self {
-            case .editor(_, let rule, _): "editor-\(rule.id)"
+            case .describe(let folder): "describe-\(folder)"
+            case .editor(_, let rule, _, _): "editor-\(rule.id)"
             case .preview(_, let rule): "preview-\(rule.id)"
             }
         }
@@ -110,6 +112,24 @@ final class AppModel {
     func newRule() {
         guard let folder = currentFolder else { return }
         sheet = .editor(folder: folder.uid, rule: Rule(conditions: [Condition()], actions: [Action()]), isNew: true)
+    }
+
+    func describeRule() {
+        if let folder = currentFolder { sheet = .describe(folder: folder.uid) }
+    }
+
+    /// Lets Claude write a rule and opens it in the editor, as a new one that is off.
+    func draftRule(from sentence: String, in folderID: UUID) async throws(ClaudeTrouble) {
+        let known = folders().flatMap { folder in [folder.path] + folder.rules.flatMap(\.actions).map(\.folder) }.filter { !$0.isEmpty }
+        let draft = try await RuleDraft.ask(claude.command, for: sentence, folders: FolderFinder(known: known))
+        // The sheet may be gone by now.
+        guard !Task.isCancelled, case .describe(folderID)? = sheet else { return }
+        let missing = draft.unknownFolders.map { "“\($0)”" }.joined(separator: ", ")
+        sheet = nil
+        // Two sheets cannot trade places at once. Without `try`: closing the sheet cancels this task.
+        await Task { try? await Task.sleep(for: .milliseconds(400)) }.value
+        sheet = .editor(folder: folderID, rule: draft.rule, isNew: true,
+                        note: missing.isEmpty ? nil : String(localized: "Usher cannot find the folder \(missing). Choose it below."))
     }
 
     func editRule(_ rule: Rule, in folder: WatchedFolder) {

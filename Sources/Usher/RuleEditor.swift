@@ -9,18 +9,24 @@ struct RuleEditor: View {
     let folderID: UUID
     let original: Rule
     let isNew: Bool
+    /// Something to look at first, in a rule Claude wrote.
+    let note: String?
     @State private var rule: Rule
 
-    init(folderID: UUID, original: Rule, isNew: Bool) {
+    init(folderID: UUID, original: Rule, isNew: Bool, note: String? = nil) {
         self.folderID = folderID
         self.original = original
         self.isNew = isNew
+        self.note = note
         _rule = State(initialValue: original)
     }
 
     var body: some View {
         VStack(spacing: 0) {
             Form {
+                if let note {
+                    Section { Label(note, systemImage: "folder.badge.questionmark") }
+                }
                 Section {
                     TextField("Name", text: $rule.name, prompt: Text("For example: Invoices"))
                 }

@@ -60,13 +60,16 @@ struct FolderPage: View {
                     Text("A rule says which files it is for and where they go.")
                 } actions: {
                     Button("New Rule…") { model.newRule() }
+                    Button("Describe Rule…") { model.describeRule() }
                 }
             }
         }
         .navigationTitle(folder.name)
         .navigationSubtitle(folder.path.shortPath)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button("Describe Rule", systemImage: "sparkles") { model.describeRule() }
+                    .help("Let Claude write a rule from a sentence (Option-Command-N)")
                 Button("New Rule", systemImage: "plus") { model.newRule() }
                     .help("Add a rule to this folder (Command-N)")
             }

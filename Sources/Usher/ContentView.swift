@@ -27,7 +27,8 @@ struct ContentView: View {
         .isMainWindow()
         .sheet(item: $model.sheet) { sheet in
             switch sheet {
-            case .editor(let folder, let rule, let isNew): RuleEditor(folderID: folder, original: rule, isNew: isNew)
+            case .describe(let folder): DescribeSheet(folderID: folder)
+            case .editor(let folder, let rule, let isNew, let note): RuleEditor(folderID: folder, original: rule, isNew: isNew, note: note)
             case .preview(let folder, let rule): PreviewSheet(folderID: folder, rule: rule)
             }
         }

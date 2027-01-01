@@ -90,7 +90,8 @@ enum Snapshot {
         try? FileManager.default.removeItem(atPath: path)
         // The first capture of a run sometimes misses the window, and Stage Manager
         // hands out a small thumbnail while another app is in front. Try six times.
-        let width = Int(window.frame.width * window.backingScaleFactor)
+        // The picture of a sheet holds the window it hangs from.
+        let width = Int(max(window.frame.width, window.sheetParent?.frame.width ?? 0) * window.backingScaleFactor)
         for attempt in 1...6 where !screenIsLocked {
             let shot = Process()
             shot.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")

@@ -35,6 +35,9 @@ struct UsherApp: App {
                 Button("New Rule…") { model.newRule() }
                     .keyboardShortcut("n")
                     .disabled(!menu.hasFolder)
+                Button("Describe Rule…") { model.describeRule() }
+                    .keyboardShortcut("n", modifiers: [.command, .option])
+                    .disabled(!menu.hasFolder)
                 Button("Add Folder…") { model.chooseFolders() }
                     .keyboardShortcut("n", modifiers: [.command, .shift])
             }

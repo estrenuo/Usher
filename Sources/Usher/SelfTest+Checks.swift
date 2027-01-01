@@ -4,7 +4,7 @@ import UsherKit
 
 extension SelfTest {
     /// A fresh watched folder and a destination in /tmp, with one rule: text files go to the destination.
-    private struct Bench {
+    struct Bench {
         let root = URL(fileURLWithPath: "/tmp/Usher-selftest-\(UUID().uuidString)", isDirectory: true)
         let model: AppModel
         let folder: WatchedFolder
@@ -33,7 +33,7 @@ extension SelfTest {
         }
     }
 
-    private static func wait(_ seconds: Double = 12, until done: () -> Bool) async -> Bool {
+    static func wait(_ seconds: Double = 12, until done: () -> Bool) async -> Bool {
         let end = Date.now.addingTimeInterval(seconds)
         while Date.now < end {
             if done() { return true }
@@ -42,7 +42,7 @@ extension SelfTest {
         return done()
     }
 
-    private static func entries(_ model: AppModel) -> [ActivityEntry] {
+    static func entries(_ model: AppModel) -> [ActivityEntry] {
         (try? model.container.mainContext.fetch(FetchDescriptor<ActivityEntry>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
     }
 

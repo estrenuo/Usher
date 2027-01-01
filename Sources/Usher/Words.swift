@@ -134,6 +134,17 @@ nonisolated extension ClaudeAccess {
     }
 }
 
+nonisolated extension ClaudeTrouble {
+    var text: String {
+        switch self {
+        case .notReady(let state): String(localized: "Claude is not ready: \(state.title). See Settings > Claude.")
+        case .limitReached: String(localized: "Your Claude plan has reached its limit for now.")
+        case .offline: String(localized: "Claude cannot be reached right now.")
+        case .badAnswer: String(localized: "Claude gave no usable answer.")
+        }
+    }
+}
+
 nonisolated extension RuleIssue {
     var text: String {
         switch self {

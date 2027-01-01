@@ -252,5 +252,24 @@
 "Only when a rule asks: name, kind, size, dates, tags and the site it came from." = "Alleen als een regel erom vraagt: naam, soort, grootte, datums, tags en de site van herkomst.";
 "Only when a rule asks: name, details and the first 8,000 characters of the text." = "Alleen als een regel erom vraagt: naam, kenmerken en de eerste 8000 tekens van de tekst.";
 
+"Claude is not ready: %@. See Settings > Claude." = "Claude is niet klaar: %@. Kijk bij Instellingen > Claude.";
+"Your Claude plan has reached its limit for now." = "Je Claude-abonnement zit voor nu aan zijn limiet.";
+"Claude cannot be reached right now." = "Claude is nu niet bereikbaar.";
+"Claude gave no usable answer." = "Claude gaf geen bruikbaar antwoord.";
+
+/* A rule from a sentence */
+"Describe Rule" = "Beschrijf regel";
+"Describe Rule…" = "Beschrijf regel…";
+"Describe a Rule" = "Beschrijf een regel";
+"Let Claude write a rule from a sentence (Option-Command-N)" = "Laat Claude een regel schrijven uit een zin (Option-Command-N)";
+"Claude turns your sentence into a rule. You read and change it before it does anything." = "Claude maakt van je zin een regel. Je leest en wijzigt hem voordat hij iets doet.";
+"Sentence" = "Zin";
+"Move PDF invoices to Documents/Invoices and put the date in front of the name" = "Verplaats pdf-facturen naar Documenten/Facturen en zet de datum voor de naam";
+"Claude gets this sentence, and nothing about your files." = "Claude krijgt deze zin, en niets over je bestanden.";
+"Claude is writing the rule…" = "Claude schrijft de regel…";
+"Write Rule" = "Schrijf regel";
+"Claude could not make a rule of this. Try it in other words." = "Claude kon hier geen regel van maken. Probeer het in andere woorden.";
+"Usher cannot find the folder %@. Choose it below." = "Usher kan de map %@ niet vinden. Kies hem hieronder.";
+
 /* The same in both languages */
 "Usher" = "Usher";

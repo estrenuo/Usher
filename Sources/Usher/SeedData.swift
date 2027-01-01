@@ -74,6 +74,15 @@ enum SeedData {
             }),
             ("editor", { model.page = .folder(first.uid); model.editRule(rule, in: first) }),
             ("editor-new", { model.page = .folder(first.uid); model.newRule() }),
+            ("describe", { model.page = .folder(first.uid); model.describeRule() }),
+            ("editor-drafted", {
+                let drafted = Rule(name: "Receipts", conditions: [Condition(.kind, .equals, kind: .pdf), Condition(.contents, .contains, text: "receipt")],
+                                   actions: [Action(.rename, text: "{year}-{month}-{day} {name}"), Action(.move)])
+                let missing = "“Receipts”"
+                model.page = .folder(first.uid)
+                model.sheet = .editor(folder: first.uid, rule: drafted, isNew: true,
+                                      note: String(localized: "Usher cannot find the folder \(missing). Choose it below."))
+            }),
             ("preview", { model.page = .folder(first.uid); model.showPreview(of: rule, in: first.uid) }),
             ("preview-empty", { model.page = .folder(first.uid); model.showPreview(of: first.rules[2], in: first.uid) }),
             ("preview-empty-on", {
